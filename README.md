@@ -7,6 +7,7 @@ A web version of the **Networking Group KPI Tracker** spreadsheet (`Networking_G
 - `index.html` is the whole app: plain HTML, CSS, and JavaScript, with no build step.
 - `api/` holds Vercel functions that read and write the shared log in Supabase and handle accounts. The browser never talks to Supabase directly.
 - `supabase/schema.sql` creates the tables and loads the spreadsheet's data.
+- `brand/` holds the logo files from the design system.
 - `networking_kpi_prototype_v1.html` redirects old links to the app.
 - `vercel.json` runs `/api/keepalive` once a day. Supabase pauses free projects after about a week without activity, and the group meets every two weeks. The ping returns no data, so it skips the group passcode. If you set `CRON_SECRET` in Vercel, only Vercel's cron can call it.
 
@@ -26,12 +27,12 @@ If the database isn't reachable, the app still works, but entries are saved only
 
 ## Design
 
-The look follows **The Network Effect brand system** (the "brand system for AI assistants" file):
+The look follows **The Network Effect design system** (the brand's design system artifact and its "brand system for AI assistants" file):
 
 - **Colors:** only the brand tokens, defined once on `:root` in `index.html`. The page is light by default and switches to the brand's dark tokens when a device is set to dark mode. There are no gradients.
-- **Type:** Inter for body text. Headlines, eyebrows, and the tagline use the display stack (`DK Kaikoura`, then Josefin Sans), set in capitals and never below 20px. DK Kaikoura itself isn't loaded: the font file wasn't supplied, and its license may allow personal use only, so check the license before adding it.
+- **Type:** Inter for body text. Headlines, eyebrows, and the tagline use the display stack (`DK Kaikoura`, then Josefin Sans), set in capitals and never below 20px. DK Kaikoura itself isn't loaded yet: its license may allow personal use only. Once the license is confirmed for a public website, add `DK_Kaikoura.otf` (it's in the design system) with an `@font-face` rule.
 - **Signature details:** the solid offset shadow appears on at most two elements per screen. The tagline is always written "Connect ~ Contribute ~ Grow", with each word in its color.
-- **Logo:** not shown yet. The brand allows only the supplied `Offset.png` or `Overlaid.png`, placed as is, and they weren't supplied. A comment in the header marks where `Offset.png` goes. Never draw, trace, or retype the logo.
+- **Logo:** `brand/Offset.png` and `brand/Overlaid.png` are the design system's files, unaltered. The logo appears above the sign-in screens and in the footer: `Offset.png` on white in light mode, `Overlaid.png` in dark mode (where Offset isn't allowed), at least 240px and 160px wide, with 48px of clear space. The compact header can't give it that clear space, so it shows the group's name as plain text. Never draw, trace, or retype the logo.
 - **Copy:** sentence case for headings and buttons, second person, and no em dashes.
 
 The layout never scrolls sideways, from a 360px phone up. Below 900px wide, the section tabs collapse into a **Menu** button. Tables turn each row into a stacked card on narrow screens: the leaderboard below 1000px, the KPI log and the organizer's Members table below 860px, and the smaller tables below 600px. The KPI log shows each person's role and points together, so it fits five columns on a laptop, and the Points key is a list of cards instead of a nine-column table.

@@ -501,7 +501,7 @@ function paintThemeBtn(){
 }
 function toggleTheme(){const t=currentTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;store.set(THEME_STORE,t);paintThemeBtn()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtn);
-const NAV=[['dashboard','Dashboard'],['log','Log activity'],['kudos','Give kudos'],['history','KPI log'],['leaderboard','Leaderboard'],['key','Points key'],['members','Members'],['readme','Read me'],['profile','My profile']];
+const NAV=[['dashboard','Dashboard'],['log','Log activity'],['history','KPI log'],['leaderboard','Leaderboard'],['key','Points key'],['members','Members'],['readme','Read me'],['profile','My profile']];
 let menuOpen=false;
 function toggleMenu(open){menuOpen=open??!menuOpen;document.body.classList.toggle('menu-open',menuOpen);document.getElementById('menuBtn').setAttribute('aria-expanded',String(menuOpen))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen){toggleMenu(false);document.getElementById('menuBtn').focus()}});
@@ -535,7 +535,7 @@ const TAGLINE='<p class="tagline"><span class="t-connect">Connect ~</span> <span
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function dashboard(){
  const rows=leaderboard(),max=Math.max(1,...rows.map(r=>r.total));
- return `<div class="grid"><section class="card card-offset hero"><p class="eyebrow">Kudos Tracker</p><h1 class="display hero-title">Make the connections count</h1>${TAGLINE}<p class="hero-sub">Log the helpful stuff while it’s fresh. The points, badges, and leaderboard take care of themselves.</p><div class="actions"><button class="btn btn-lg btn-offset" onclick="go('log')">Log activity</button><button class="btn btn-lg btn-secondary" onclick="go('kudos')">Give kudos</button></div></section>
+ return `<div class="grid"><section class="card card-offset hero"><p class="eyebrow">Kudos Tracker</p><h1 class="display hero-title">Make the connections count</h1>${TAGLINE}<p class="hero-sub">Log the helpful stuff while it’s fresh. The points, badges, and leaderboard take care of themselves.</p><div class="actions"><button class="btn btn-lg btn-offset" onclick="go('log')">Log Kudos</button></div></section>
  <section class="card"><p class="eyebrow">This month and quarter</p><h2>Current badges</h2><div class="badges">${badges(rows).map((b,i)=>`<div class="badge b${i+1}"><span class="badge-name">${b.name}</span><span class="badge-winner">${esc(b.winner)}</span><small>${esc(cap(b.desc))}${b.value?` · ${b.value}`:''}</small></div>`).join('')}</div></section>
  <section class="card"><h2>Leaderboard</h2>${ranked(rows).map(r=>`<div class="rankrow"><div class="rank">#${r.rank}</div><div><b>${esc(r.name)}</b><div class="bar"><span style="width:${Math.max(4,r.total/max*100)}%"></span></div></div><div class="score">${fmt(r.total)}</div></div>`).join('')}</section>
  <section class="card"><h2>Recent activity</h2><div class="feed">${byNewest(state.activities).slice(0,8).map(a=>`<div class="feeditem"><span class="dot ${DOTS[a.type]||''}"></span><div>${activityText(a)}<small>${esc(a.date)}</small></div></div>`).join('')||'<div class="empty">Nothing logged yet.</div>'}</div></section></div>`;
@@ -572,15 +572,6 @@ async function submitActivity(){
  const btn=document.getElementById('submit');btn.disabled=true;
  await guard(async()=>{await saveActivity(a);go(old?'history':'dashboard')});
  if(btn.isConnected)btn.disabled=false;
-}
-function kudosForm(){const stars=num(cfg(KUDOS)?.p2);return `<section class="card form"><h2>Give kudos</h2><p class="lead">Quick recognition. The giver gets no points; the receiver gets ${fmt(stars)} ${stars===1?'star':'stars'}.</p><div class="roles"><div class="field"><label for="kfrom">From</label><select id="kfrom">${optMembers(myName())}</select></div><div class="field"><label for="kto">To</label><select id="kto">${optMembers()}</select></div></div><div class="field"><label for="knotes">What are they being recognized for?</label><textarea id="knotes" placeholder="Tell the group what they did…"></textarea></div><div class="field"><label for="kdate">Date</label><input id="kdate" type="date" value="${today()}"></div><button class="submit" id="submit" onclick="submitKudos()">Send kudos</button></section>`}
-async function submitKudos(){
- const p1=val('kfrom'),p2=val('kto');
- if(!p1||!p2){alert('Choose both people.');return}
- if(p1===p2){alert('Kudos should go to someone else.');return}
- document.getElementById('submit').disabled=true;
- await guard(async()=>{await saveActivity({date:val('kdate'),type:KUDOS,p1,p2,p3:'',jobSize:'',notes:val('knotes'),value:''});go('dashboard')});
- const btn=document.getElementById('submit');if(btn)btn.disabled=false;
 }
 function historyView(){
  const rows=byNewest(state.activities).filter(a=>!historyFilter||SLOTS.some(i=>a['p'+i]===historyFilter));
@@ -724,7 +715,7 @@ function readme(){
  <li><b>Members:</b> the roster and each person’s Annual Goal (closes per year). Every other screen reads from this list.</li>
  <li><b>My profile:</b> your public name, annual goal, and password.</li>
  <li><b>Points key:</b> the point value and role label for each activity, plus the Closed Business settings (job-size multipliers and the referrer bonus).</li>
- <li><b>Log activity</b> and <b>Give kudos:</b> add entries to one shared log. Points and role labels fill in automatically.</li>
+ <li><b>Log activity:</b> add entries to one shared log, including kudos. Points and role labels fill in automatically.</li>
  <li><b>KPI log:</b> every entry, with edit and delete.</li>
  <li><b>Leaderboard:</b> everyone’s points and the stats that matter most, plus 4 auto-computed badges.</li></ul>
  <h3>Closed Business: personalized scoring</h3>
@@ -735,7 +726,7 @@ function readme(){
  <li><b>One-on-One Meeting:</b> Person 1 and Person 2 are the two attendees. Both get points.</li>
  <li><b>Referral Given:</b> Person 1 is the Referrer (gets points). Person 2 is the Recipient: no points, but it’s on record, so referrals received show on the Leaderboard.</li>
  <li><b>Closed Business:</b> Person 1 is the Closer. Person 2 is the Referrer whose referral led to it. This powers the “who’s closing leads” and “whose leads are closing” stats.</li>
- <li><b>Kudos:</b> Person 1 is the giver (no points). Person 2 is the receiver (gets the star).</li></ul>
+ <li><b>Kudos:</b> Person 1 is the giver (no points). Person 2 is the receiver (gets the star). Log them from the dashboard’s <b>Log Kudos</b> button or <b>Log activity</b>.</li></ul>
  <h3>Accounts</h3><p>Everyone signs in with their own account. To join, create an account with the group passcode, then pick your name from the roster (so you keep your history) or add yourself. Anyone signed in can log activity for anyone, like the spreadsheet. Organizers also manage the Points key and the roster. Forgot your password? Use <b>Forgot your password?</b> on the sign-in screen if your group has turned on reset emails, or ask an organizer to set a temporary one.</p>
  <h3>Value ($)</h3><p>Optional and not used in scoring. The group decided not to track dollar amounts for now.</p>
  <h3>The 4 auto-badges</h3><ul>${BADGES.map(([n,d])=>`<li><b>${n}:</b> ${d}.</li>`).join('')}</ul><p>When people tie, the badge lists all of them.</p>
@@ -863,7 +854,7 @@ function render(){
  if(mode==='signedOut'){m.innerHTML=logoBlock()+authView();setTimeout(()=>document.getElementById('email')?.focus());return}
  if(mode==='profile'){m.innerHTML=logoBlock()+profileSetupView();setTimeout(()=>document.getElementById('passcode')?.focus());return}
  if(view==='profile'&&mode!=='shared')view='dashboard';
- m.innerHTML=({dashboard,log:logForm,kudos:kudosForm,history:historyView,leaderboard:leaderboardView,key:keyView,members:membersView,readme,profile:profileView})[view]();
+ m.innerHTML=({dashboard,log:logForm,history:historyView,leaderboard:leaderboardView,key:keyView,members:membersView,readme,profile:profileView})[view]();
  if(view==='log')refreshRoles();
 }
 window.addEventListener('focus',()=>refresh());

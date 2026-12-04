@@ -17,9 +17,9 @@ Everyone signs in with an email and password (Supabase Auth). Every screen requi
 
 - **Joining:** select **Create account**, enter the group passcode, then pick your name from the roster (to keep your history) or add yourself as new, and set your public name and annual goal.
 - **Members** can log, edit, and delete activity for anyone, like the spreadsheet, and change their own name, goal, and password under **My Profile**. Renaming yourself updates your past entries.
-- **Forgot your password?** on the sign-in screen emails a reset link and code, once reset emails are set up (below). Resetting signs the account out on its other devices. Until then, an organizer sets a temporary password.
-- **Organizers** can also change the Points Key, the Closed Business settings, and the roster (names, goals, roles), set a temporary password for someone who forgot theirs, and remove an account. A removed account's entries stay, and its roster name becomes free to claim again.
-- **Who's an organizer:** anyone whose email is in `ORGANIZER_EMAILS`, plus anyone an organizer promotes under **Admin > Members**. If `ORGANIZER_EMAILS` is empty and nobody has been promoted, the first person to join becomes an organizer.
+- **Forgot your password?** on the sign-in screen emails a reset link and code, once reset emails are set up (below). Resetting signs the account out on its other devices. Until then, an admin sets a temporary password.
+- **Admins** can also change the Points Key, the Closed Business settings, and the roster (names, goals, roles), set a temporary password for someone who forgot theirs, and remove an account. A removed account's entries stay, and its roster name becomes free to claim again.
+- **Who's an admin:** anyone whose email is in `ORGANIZER_EMAILS`, plus anyone an admin sets to **Admin** under **Admin > Members**. If `ORGANIZER_EMAILS` is empty and nobody has been made an admin, the first person to join becomes one. (The code and that setting still call the role "organizer"; only the name on screen changed.)
 
 Accounts are created by the `/api/auth` function with the server key, already confirmed, because Supabase's built-in email only reaches your own Supabase team. Password reset emails need an email service connected to Supabase, so they're off until you set one up. Linking an account to the roster always requires the group passcode, so an account created any other way can't see anything.
 
@@ -35,14 +35,14 @@ The look follows **The Network Effect design system** (the brand's design system
 - **Logo:** `brand/Offset.png` and `brand/Overlaid.png` are the design system's files, unaltered. The logo appears above the sign-in screens and in the footer: `Offset.png` on white in light mode, `Overlaid.png` in dark mode (where Offset isn't allowed), at least 240px and 160px wide, with 48px of clear space. The compact header can't give it that clear space, so it shows the group's name as plain text. Never draw, trace, or retype the logo.
 - **Copy:** sentence case for headings and buttons, second person, and no em dashes.
 
-The layout never scrolls sideways, from a 360px phone up. **Points key**, **Members**, and **Read me** sit under an **Admin** dropdown that only organizers see; members who reach those pages some other way are sent to the dashboard. Below 900px wide, the section tabs collapse into a **Menu** button, where **Admin** expands in place. Tables turn each row into a stacked card on narrow screens: the leaderboard below 1000px, the KPI log and the organizer's Members table below 860px, and the smaller tables below 600px. The KPI log shows each person's role and points together, so it fits five columns on a laptop, and the Points key is a list of cards instead of a nine-column table.
+The layout never scrolls sideways, from a 360px phone up. **Points key**, **Members**, and **Read me** sit under an **Admin** dropdown that only admins see; members who reach those pages some other way are sent to the dashboard. Below 900px wide, the section tabs collapse into a **Menu** button, where **Admin** expands in place. Tables turn each row into a stacked card on narrow screens: the leaderboard below 1000px, the KPI log and the organizer's Members table below 860px, and the smaller tables below 600px. The KPI log shows each person's role and points together, so it fits five columns on a laptop, and the Points key is a list of cards instead of a nine-column table.
 
 ## Set up the shared database
 
 1. In Supabase, open the project that's connected to Vercel, go to **SQL Editor**, paste the contents of `supabase/schema.sql`, and select **Run**. Running it again is safe: it never overwrites or duplicates existing data.
 2. In Vercel (**Settings > Environment Variables**), add:
    - `GROUP_PASSCODE` (required for sign-ups): the code people enter to create an account. Without it, sign-ups are closed.
-   - `ORGANIZER_EMAILS` (optional): comma-separated emails of organizers, for example `you@example.com`. Leave it empty and the first person to join becomes the organizer.
+   - `ORGANIZER_EMAILS` (optional): comma-separated emails of admins, for example `you@example.com`. Leave it empty and the first person to join becomes the admin.
 3. Redeploy in Vercel so the functions pick up the new environment variables.
 4. Optional: in Supabase, under **Authentication > Sign In / Providers**, turn off **Allow new users to sign up**. The app creates accounts with the server key, so this doesn't affect it, and it stops anyone from creating accounts directly against Supabase (those accounts couldn't see anything without the passcode anyway).
 

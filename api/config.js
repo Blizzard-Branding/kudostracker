@@ -22,7 +22,7 @@ function sanitize(c, current) {
   }).filter(Boolean);
   const names = members.map(m => m.name.toLowerCase());
   if (new Set(names).size !== names.length) throw new HttpError(400, 'Two members can’t share a name.');
-  if (!organizerEmails().length && !members.some(m => m.role === 'organizer')) throw new HttpError(400, 'Keep at least one organizer.');
+  if (!organizerEmails().length && !members.some(m => m.role === 'organizer')) throw new HttpError(400, 'Keep at least one admin.');
   return {
     members,
     key: c.key.map(k => ({

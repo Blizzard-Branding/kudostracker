@@ -118,7 +118,7 @@ Object.assign(actions, {
   },
 
   async forgot({ email }, req) {
-    if (!emailResetOn()) throw new HttpError(503, 'Password reset by email isn’t set up yet. Ask an organizer to set a temporary password for you.');
+    if (!emailResetOn()) throw new HttpError(503, 'Password reset by email isn’t set up yet. Ask an admin to set a temporary password for you.');
     const address = (clean(email, 254) || '').toLowerCase();
     if (!EMAIL.test(address)) throw new HttpError(400, 'Enter a valid email address.');
     try {
@@ -126,7 +126,7 @@ Object.assign(actions, {
     } catch (e) {
       if (e.status === 429) throw new HttpError(429, 'Too many reset emails were sent. Wait a few minutes, then try again.');
       console.error('recover failed', e.status, e.message);
-      throw new HttpError(502, 'Couldn’t send the reset email. Try again in a few minutes, or ask an organizer to set a temporary password.');
+      throw new HttpError(502, 'Couldn’t send the reset email. Try again in a few minutes, or ask an admin to set a temporary password.');
     }
     // Same answer whether or not the email has an account, so nobody can probe for members.
     return { ok: true };

@@ -666,10 +666,10 @@ function membersView(){
  ${state.members.map((m,i)=>`<div class="memberedit"><input value="${esc(m.name)}" aria-label="Name" onchange="renameMember(${i},this)"><input type="number" min="1" value="${esc(m.goal??'')}" aria-label="Annual goal" onchange="setGoal(${i},this)"><button class="secondary small danger" onclick="removeMember(${i})">Remove</button></div>`).join('')}
  <div class="memberedit" style="margin-top:var(--space-4)"><input id="newName" placeholder="New member’s name" aria-label="New member’s name"><input id="newGoal" type="number" min="1" value="24" aria-label="Annual goal"><button class="secondary small" onclick="addMember()">Add</button></div></section>${data}</div>`;
  return `<section class="card"><h2>Members and annual goals</h2>${intro}<div class="tblwrap"><table class="rtable rt-860 mtable"><thead><tr><th>Name</th><th>Annual goal</th><th>Role</th><th>Account</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
- ${state.members.map((m,i)=>`<tr><td class="cell-field" data-label="Name"><input class="name" value="${esc(m.name)}" aria-label="Name" onchange="renameMember(${i},this)"></td><td class="cell-field" data-label="Annual goal"><input type="number" min="1" value="${esc(m.goal??'')}" aria-label="Annual goal" onchange="setGoal(${i},this)"></td><td class="cell-field" data-label="Role"><select aria-label="Role" onchange="setRole(${i},this)"><option value="member">Member</option><option value="organizer" ${m.role==='organizer'?'selected':''}>Organizer</option></select></td><td data-label="Account">${acct(m)}${you(m)}</td><td class="cell-actions"><div class="row-actions">${m.claimed&&m.id!==me?.memberId?`<button class="secondary small" onclick="resetPassword(${i})">Set temporary password</button><button class="secondary small danger" onclick="removeAccount(${i})">Remove account</button>`:''}${m.id===me?.memberId?'':`<button class="secondary small danger" onclick="removeMember(${i})">Remove from roster</button>`}</div></td></tr>`).join('')}
+ ${state.members.map((m,i)=>`<tr><td class="cell-field" data-label="Name"><input class="name" value="${esc(m.name)}" aria-label="Name" onchange="renameMember(${i},this)"></td><td class="cell-field" data-label="Annual goal"><input type="number" min="1" value="${esc(m.goal??'')}" aria-label="Annual goal" onchange="setGoal(${i},this)"></td><td class="cell-field" data-label="Role"><select aria-label="Role" onchange="setRole(${i},this)"><option value="member">Member</option><option value="organizer" ${m.role==='organizer'?'selected':''}>Admin</option></select></td><td data-label="Account">${acct(m)}${you(m)}</td><td class="cell-actions"><div class="row-actions">${m.claimed&&m.id!==me?.memberId?`<button class="secondary small" onclick="resetPassword(${i})">Set temporary password</button><button class="secondary small danger" onclick="removeAccount(${i})">Remove account</button>`:''}${m.id===me?.memberId?'':`<button class="secondary small danger" onclick="removeMember(${i})">Remove from roster</button>`}</div></td></tr>`).join('')}
  </tbody></table></div>
  <div class="memberedit" style="margin-top:var(--space-4);max-width:560px"><input id="newName" placeholder="New member’s name" aria-label="New member’s name"><input id="newGoal" type="number" min="1" value="24" aria-label="Annual goal"><button class="secondary small" onclick="addMember()">Add</button></div>
- <p class="hint">New members can also add themselves when they create an account. Organizers can change the Points key and the roster; everyone can log activity.</p></section>${data}`;
+ <p class="hint">New members can also add themselves when they create an account. Admins can change the Points key and the roster; everyone can log activity.</p></section>${data}`;
 }
 async function setRole(i,el){
  const before=state.members[i].role;state.members[i].role=el.value;
@@ -737,7 +737,7 @@ function readme(){
  <li><b>Referral Given:</b> Person 1 is the Referrer (gets points). Person 2 is the Recipient: no points, but it’s on record, so referrals received show on the Leaderboard.</li>
  <li><b>Closed Business:</b> Person 1 is the Closer. Person 2 is the Referrer whose referral led to it. This powers the “who’s closing leads” and “whose leads are closing” stats.</li>
  <li><b>Kudos:</b> Person 1 is the giver (no points). Person 2 is the receiver (gets the star). Log them with <b>Log Kudos</b>.</li></ul>
- <h3>Accounts</h3><p>Everyone signs in with their own account. To join, create an account with the group passcode, then pick your name from the roster (so you keep your history) or add yourself. Anyone signed in can log activity for anyone, like the spreadsheet. Organizers also manage the Points key and the roster. Forgot your password? Use <b>Forgot your password?</b> on the sign-in screen if your group has turned on reset emails, or ask an organizer to set a temporary one.</p>
+ <h3>Accounts</h3><p>Everyone signs in with their own account. To join, create an account with the group passcode, then pick your name from the roster (so you keep your history) or add yourself. Anyone signed in can log activity for anyone, like the spreadsheet. Admins also manage the Points key and the roster. Forgot your password? Use <b>Forgot your password?</b> on the sign-in screen if your group has turned on reset emails, or ask an admin to set a temporary one.</p>
  <h3>Value ($)</h3><p>Optional and not used in scoring. The group decided not to track dollar amounts for now.</p>
  <h3>The 4 auto-badges</h3><ul>${BADGES.map(([n,d])=>`<li><b>${n}:</b> ${d}.</li>`).join('')}</ul><p>When people tie, the badge lists all of them.</p>
  <h3>Where the data lives</h3><p>${mode==='shared'?'Everything is saved to the group’s shared database, so everyone sees the same log and leaderboard.':'The shared database isn’t connected yet, so everything is saved only in this browser.'}</p></section>`;
@@ -750,7 +750,7 @@ function authView(){
  if(authTab==='forgot')return forgotView();
  return `<section class="card card-offset form auth"><p class="eyebrow">Join the tracker</p><h2>Create your account</h2>${tabs}${creds('new')}${profileFields()}<button class="submit" id="submit" onclick="signUp()">Create account</button></section>`;
 }
-function forgotHint(){return features?.emailReset?`<a href="#" onclick="authTab='forgot';resetSent=false;render();return false">Forgot your password?</a>`:'Forgot your password? Ask an organizer to set a temporary one for you.'}
+function forgotHint(){return features?.emailReset?`<a href="#" onclick="authTab='forgot';resetSent=false;render();return false">Forgot your password?</a>`:'Forgot your password? Ask an admin to set a temporary one for you.'}
 async function loadFeatures(){
  if(location.protocol==='file:'){features={};return}
  try{features=await api('POST','/api/auth',{action:'features'})}catch{features={}}
@@ -758,7 +758,7 @@ async function loadFeatures(){
 }
 const backToSignIn=`<p class="hint"><a href="#" onclick="authTab='signin';authNotice='';render();return false">Back to sign in</a></p>`;
 function forgotView(){
- if(!features?.emailReset)return `<section class="card card-offset form auth"><p class="eyebrow">Reset password</p><h2>Forgot your password?</h2>${authNotice?`<div class="notice warn">${esc(authNotice)}</div>`:''}<p class="lead">Ask an organizer to set a temporary password for you. You can change it under My profile once you’re signed in.</p>${backToSignIn}</section>`;
+ if(!features?.emailReset)return `<section class="card card-offset form auth"><p class="eyebrow">Reset password</p><h2>Forgot your password?</h2>${authNotice?`<div class="notice warn">${esc(authNotice)}</div>`:''}<p class="lead">Ask an admin to set a temporary password for you. You can change it under My profile once you’re signed in.</p>${backToSignIn}</section>`;
  return `<section class="card card-offset form auth"><p class="eyebrow">Reset password</p><h2>Forgot your password?</h2>${authNotice?`<div class="notice warn">${esc(authNotice)}</div>`:''}
  <p class="lead">Enter the email you signed up with. We’ll email you a link to set a new password.</p>
  <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" value="${esc(resetEmail)}" onkeydown="if(event.key==='Enter')sendReset()"></div>
@@ -795,7 +795,7 @@ function setNewPassword(){
  if(a!==b){alert('The two passwords don’t match.');return}
  return busy(()=>finishReset({access_token:recoveryToken,password:a}));
 }
-function profileFields(){return `<div class="field"><label for="passcode">Group passcode</label><input id="passcode" type="password" autocomplete="off" onchange="loadRoster()"><div class="hint">Ask an organizer for it.</div></div><div id="rosterfields">${rosterFields()}</div>`}
+function profileFields(){return `<div class="field"><label for="passcode">Group passcode</label><input id="passcode" type="password" autocomplete="off" onchange="loadRoster()"><div class="hint">Ask an admin for it.</div></div><div id="rosterfields">${rosterFields()}</div>`}
 function rosterFields(){
  if(!roster)return '';
  return `<div class="field"><label for="claim">Who are you?</label><select id="claim" onchange="pickClaim()"><option value="">I’m not on the roster yet</option>${roster.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><div class="hint">If your name is already on the roster, pick it so you keep your history.</div></div>
@@ -836,7 +836,7 @@ function profileView(){
  <div class="field"><label for="pname">Public name</label><input id="pname" value="${esc(m.name)}" autocomplete="name"><div class="hint">How your name appears on the leaderboard. Changing it updates your past entries too.</div></div>
  <div class="field"><label for="pgoal">Annual goal <span class="hint">(clients or closes this year)</span></label><input id="pgoal" type="number" min="1" value="${esc(m.goal??'')}"><div class="hint">Each close is worth 100 ÷ your goal points${m.goal?`, which is ${fmt(round2(100/m.goal))} for a Medium job`:''}. A blank goal counts as 100.</div></div>
  <button class="submit" id="submit" onclick="saveProfile()">Save profile</button><p class="status" id="pstatus" role="status"></p></section>
- <section class="card"><h2>Account</h2><p>Signed in as <b>${esc(me?.email)}</b>${me?.isOrganizer?' · <span class="role organizer">Organizer</span>':''}</p>
+ <section class="card"><h2>Account</h2><p>Signed in as <b>${esc(me?.email)}</b>${me?.isOrganizer?' · <span class="role organizer">Admin</span>':''}</p>
  <div class="field"><label for="curpw">Current password</label><input id="curpw" type="password" autocomplete="current-password"></div>
  <div class="field"><label for="newpw">New password <span class="hint">(at least 8 characters)</span></label><input id="newpw" type="password" autocomplete="new-password"></div>
  <button class="secondary" onclick="changePassword()">Change password</button> <button class="secondary danger" onclick="signOut()">Sign out</button><p class="status" id="pwstatus" role="status"></p></section></div>`;

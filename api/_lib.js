@@ -111,7 +111,7 @@ const isOrganizer = (member, user) => (member && member.role === 'organizer') ||
 
 function requirePasscode(passcode) {
   const want = process.env.GROUP_PASSCODE;
-  if (!want) throw new HttpError(503, 'Sign-ups are closed until an organizer sets GROUP_PASSCODE in Vercel.');
+  if (!want) throw new HttpError(503, 'Sign-ups are closed until an admin sets GROUP_PASSCODE in Vercel.');
   if (!matches(passcode, want)) throw new HttpError(403, 'That group passcode isn’t right.');
 }
 
@@ -127,7 +127,7 @@ function claimInto(data, userId, { claimId, name, goal }) {
   if (claimId) {
     m = data.members.find(x => x.id === claimId);
     if (!m) throw new HttpError(404, 'That roster name no longer exists. Reload and pick again.');
-    if (m.userId) throw new HttpError(409, 'Someone already claimed that name. If that’s a mistake, ask an organizer.');
+    if (m.userId) throw new HttpError(409, 'Someone already claimed that name. If that’s a mistake, ask an admin.');
     if (m.name !== publicName) rename = { kind: 'member', from: m.name, to: publicName };
   } else {
     m = { id: newId(), role: 'member' };
@@ -185,7 +185,7 @@ function route(handlers, { access = 'member' } = {}) {
           ctx.member = ctx.config.data.members.find(m => m.userId === ctx.user.id);
           if (!ctx.member) throw new HttpError(403, 'Finish setting up your profile first.', 'profile_needed');
           ctx.isOrganizer = isOrganizer(ctx.member, ctx.user);
-          if (access === 'organizer' && !ctx.isOrganizer) throw new HttpError(403, 'Only organizers can change this.');
+          if (access === 'organizer' && !ctx.isOrganizer) throw new HttpError(403, 'Only admins can change this.');
         }
       }
       res.status(200).json(await handler(req, ctx));

@@ -587,7 +587,8 @@ function refreshRoles(){
 async function submitActivity(){
  const t=val('type'),people=SLOTS.map(i=>val('p'+i));
  if(!t||!people[0]){alert('Choose an activity and Person 1.');return}
- const named=people.filter(Boolean);if(new Set(named).size!==named.length){alert('Each person can only be in one slot per entry.');return}
+ // Kudos may go to yourself (giver and receiver the same person); every other type needs different people.
+ const named=people.filter(Boolean);if(t!==KUDOS&&new Set(named).size!==named.length){alert('Each person can only be in one slot per entry.');return}
  const old=editingId?state.activities.find(x=>x.id===editingId):null;
  const a={...(old||{}),date:val('date'),type:t,p1:people[0],p2:people[1],p3:people[2],jobSize:t===CB?val('jobSize'):(old?.jobSize||''),notes:val('notes'),value:val('value')};
  delete a.r1;delete a.r2;delete a.r3; // saving from the form uses the Points Key's role labels

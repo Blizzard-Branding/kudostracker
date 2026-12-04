@@ -9,6 +9,7 @@
 <!-- Inter is the brand body face. DK Kaikoura (display) wasn't supplied and its license may be personal-use only,
      so headlines fall back to Josefin Sans, the brand's listed substitute. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Josefin+Sans:wght@400&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('kudos-tracker-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* The Network Effect brand system: light by default, dark when the device asks for it.
    Use only these colors. No gradients. The solid offset shadow goes on two elements per screen at most. */
@@ -29,7 +30,8 @@
  --gutter:clamp(16px,4vw,40px);--maxw:1140px;
  color-scheme:light dark;
 }
-@media (prefers-color-scheme:dark){:root{
+/* Dark tokens: follow the device unless someone picked a theme with the header toggle (data-theme). */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
  --surface-100:#120e26;--surface-200:#1c1736;--surface-300:#2a2450;--hairline:#342d5c;
  --ink:#f5f3fb;--ink-muted:#a9a5c2;--link:#8fb5ff;--accent-text:#317fff;
  --action:#8c45ff;--action-hover:#3145ff;--focus-ring:#ff5abf;
@@ -37,6 +39,16 @@
  --shadow-offset:4px 4px 0 #000000;--shadow-offset-sm:2px 2px 0 #000000;
  --danger:var(--grow-pink);
 }}
+:root[data-theme=dark]{
+ --surface-100:#120e26;--surface-200:#1c1736;--surface-300:#2a2450;--hairline:#342d5c;
+ --ink:#f5f3fb;--ink-muted:#a9a5c2;--link:#8fb5ff;--accent-text:#317fff;
+ --action:#8c45ff;--action-hover:#3145ff;--focus-ring:#ff5abf;
+ --display-ink:#f5f3fb;--offset-shadow:#000000;--display-shadow:#000000;
+ --shadow-offset:4px 4px 0 #000000;--shadow-offset-sm:2px 2px 0 #000000;
+ --danger:var(--grow-pink);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--surface-100);color:var(--ink);font:400 16px/24px var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -61,9 +73,6 @@ h1,h2,h3{margin:0}
 .brand-name{font-weight:600;font-size:17px;white-space:nowrap}
 .brand-sub{color:var(--ink-muted);font-size:15px;white-space:nowrap}
 .top-right{display:flex;align-items:center;gap:var(--space-2);flex:none}
-.pill{display:inline-flex;align-items:center;gap:var(--space-2);padding:4px 12px;border-radius:var(--radius-pill);border:1px solid var(--hairline);font-size:13px;line-height:20px;color:var(--ink-muted);white-space:nowrap}
-.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink-muted);flex:none}
-.pill.shared::before{background:var(--connect-blue)}.pill.local::before{background:var(--grow-pink)}
 .nav{display:flex;flex-wrap:wrap;gap:var(--space-1);padding-bottom:var(--space-3)}
 .nav:empty{display:none}
 .nav button{border:0;background:transparent;color:var(--ink-muted);padding:8px 14px;border-radius:var(--radius-pill);white-space:nowrap;cursor:pointer;font-weight:600;font-size:14px;line-height:20px}
@@ -72,6 +81,9 @@ h1,h2,h3{margin:0}
 .nav .nav-signout{display:none}
 .top .menu-btn{display:none}
 .top .menu-btn[hidden]{display:none!important}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:1px solid var(--hairline);border-radius:var(--radius-md);background:transparent;color:var(--ink);cursor:pointer;padding:0}
+.icon-btn:hover{background:var(--surface-300)}
+.icon-btn svg{width:20px;height:20px}
 .menu-icon{width:16px;height:2px;background:currentColor;border-radius:2px;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor;margin:0 4px}
 #banner:not(:empty){padding-top:var(--space-6)}
 main{padding-block:var(--space-6) var(--space-12);min-height:60vh}
@@ -205,7 +217,9 @@ input::placeholder,textarea::placeholder{color:var(--ink-muted)}
 .logo img{display:block;height:auto;max-width:100%}
 .logo .offset{width:280px;min-width:240px}
 .logo.small .offset{width:240px}
-@media (prefers-color-scheme:dark){.logo .offset{width:220px;min-width:160px}.logo.small .offset{width:160px}}
+.logo .overlaid{display:none;width:220px;min-width:160px}.logo.small .overlaid{width:160px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo .offset{display:none}:root:not([data-theme=light]) .logo .overlaid{display:block}}
+:root[data-theme=dark] .logo .offset{display:none}:root[data-theme=dark] .logo .overlaid{display:block}
 .code-entry{margin-top:var(--space-4);border-top:1px solid var(--hairline);padding-top:var(--space-4)}
 .code-entry summary{cursor:pointer;font-weight:600;margin-bottom:var(--space-3)}
 
@@ -229,11 +243,11 @@ input::placeholder,textarea::placeholder{color:var(--ink-muted)}
  .roles{grid-template-columns:minmax(0,1fr)}
  .brand{flex-direction:column;gap:0}
  .brand-name{font-size:15px}.brand-sub{font-size:13px;line-height:18px}
- .pill{padding:6px}.pill span{display:none}
  .actions .btn{flex:1}
  .tagline{font-size:20px;letter-spacing:0}
  .hero-title{font-size:40px}
 }
+@media (max-width:420px){#menuLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* icon only; still read aloud */}
 @media (max-width:480px){.badges{grid-template-columns:minmax(0,1fr)}.hero .tagline{display:none} /* too wide for the card on small phones; the footer still shows it */}
 @media (prefers-reduced-motion:reduce){.btn,.submit{transition:none}.btn-offset:active{transform:none}}
 @media (max-width:1000px){
@@ -295,13 +309,13 @@ input::placeholder,textarea::placeholder{color:var(--ink-muted)}
         the footer (see LOGO). Never draw, trace or retype the logo or its blobs. -->
    <span class="brand-name">The Network Effect</span><span class="brand-sub">Kudos Tracker</span>
   </div>
-  <div class="top-right"><span class="pill" id="mode" role="status"><span>Loading…</span></span><span id="who"></span><button class="btn btn-secondary menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" onclick="toggleMenu()" hidden><span class="menu-icon" aria-hidden="true"></span><span id="menuLabel">Menu</span></button></div>
+  <div class="top-right"><span id="who"></span><button class="icon-btn" id="themeBtn" type="button" aria-label="Dark theme" aria-pressed="false" onclick="toggleTheme()"></button><button class="btn btn-secondary menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" onclick="toggleMenu()" hidden><span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu: </span><span id="menuLabel">Menu</span></button></div>
  </div>
  <nav class="wrap nav" id="nav" aria-label="Sections"></nav>
 </header>
 <div class="wrap" id="banner"></div>
 <main class="wrap" id="main"></main>
-<footer class="wrap foot"><div class="logo small"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/Overlaid.png" width="2932" height="2392"><img class="offset" src="brand/Offset.png" width="5848" height="2364" alt="The Network Effect: Connect ~ Contribute ~ Grow" loading="lazy" decoding="async"></picture></div><div class="foot-links"><span class="brand-name">The Network Effect</span><a href="https://networkeffectsac.com" target="_blank" rel="noopener">networkeffectsac.com</a></div></footer>
+<footer class="wrap foot"><div class="logo small"><img class="offset" src="brand/Offset.png" width="5848" height="2364" alt="The Network Effect: Connect ~ Contribute ~ Grow" loading="lazy" decoding="async"><img class="overlaid" src="brand/Overlaid.png" width="2932" height="2392" alt="The Network Effect: Connect ~ Contribute ~ Grow" loading="lazy" decoding="async"></div><div class="foot-links"><span class="brand-name">The Network Effect</span><a href="https://networkeffectsac.com" target="_blank" rel="noopener">networkeffectsac.com</a></div></footer>
 <script>
 // Starting data is the Networking_Group_KPI_Kudos_Tracker_v3 spreadsheet, row for row.
 const SEED={"members":[{"name":"Aubrey Straub","goal":24},{"name":"Leo Blizzard","goal":24},{"name":"Brian Arao","goal":24},{"name":"Amy Menendez","goal":24},{"name":"Abby Little","goal":24},{"name":"Arend S","goal":24},{"name":"Maurissa","goal":24},{"name":"Kay","goal":24},{"name":"Mischa","goal":24}],"key":[{"type":"Referral Given","p1":5,"role1":"Referrer","p2":0,"role2":"Recipient","p3":0,"role3":"","description":"Passed a referral to another member — logs who it went to."},{"type":"One-on-One Meeting","p1":3,"role1":"Attendee","p2":3,"role2":"Attendee","p3":0,"role3":"","description":"Both people get credit for a completed 1:1."},{"type":"Meeting Attendance","p1":2,"role1":"Attendee","p2":2,"role2":"Attendee","p3":2,"role3":"Attendee","description":"Attended the group's regular meeting — log up to 3 people on one row."},{"type":"Visitor Brought","p1":8,"role1":"Inviter","p2":8,"role2":"Co-Inviter","p3":0,"role3":"","description":"Brought a guest/prospective member to a meeting."},{"type":"Testimonial Given","p1":4,"role1":"Giver","p2":0,"role2":"Recipient","p3":0,"role3":"","description":"Gave a testimonial for another member's business."},{"type":"Closed Business","p1":"Goal-based","role1":"Closer","p2":"% of Closer, see below","role2":"Referrer (bonus)","p3":0,"role3":"","description":"A referral turned into real business. Points are personalized: see the Closed Business Settings below — Closer earns points off THEIR annual goal x job size; Referrer gets a % bonus of that."},{"type":"Social Shoutout","p1":2,"role1":"Giver","p2":0,"role2":"Recipient","p3":0,"role3":"","description":"Public shoutout/mention on social media or LinkedIn."},{"type":"Connector Bonus","p1":4,"role1":"Connector","p2":0,"role2":"Connected: Person A","p3":0,"role3":"Connected: Person B","description":"Introduced two members to each other."},{"type":"Multi-Referral Streak","p1":6,"role1":"Member","p2":0,"role2":"","p3":0,"role3":"","description":"Gave referrals to 3+ different members in a single month."},{"type":"Recruited a New Member","p1":10,"role1":"Recruiter","p2":0,"role2":"New Member","p3":0,"role3":"","description":"Brought in an actual new paying/joining member (not just a visitor)."},{"type":"New Member Mentor","p1":4,"role1":"Mentor","p2":0,"role2":"New Member","p3":0,"role3":"","description":"Onboarded or showed the ropes to a newer member."},{"type":"Review Left","p1":3,"role1":"Reviewer","p2":0,"role2":"Reviewed","p3":0,"role3":"","description":"Wrote a review for a teammate's business."},{"type":"Cross-Promotion","p1":3,"role1":"Promoter","p2":0,"role2":"Featured Member","p3":0,"role3":"","description":"Featured another member on your own social media, newsletter, or email list."},{"type":"Feedback Given","p1":2,"role1":"Giver","p2":0,"role2":"Recipient","p3":0,"role3":"","description":"Gave real, useful feedback on someone's pitch, website, or marketing."},{"type":"Perfect Attendance Streak","p1":5,"role1":"Member","p2":0,"role2":"","p3":0,"role3":"","description":"No missed meetings across a full quarter."},{"type":"Meeting Role Volunteer","p1":2,"role1":"Volunteer","p2":2,"role2":"Co-Volunteer","p3":0,"role3":"","description":"Served as greeter, timekeeper, or ran a meeting segment."},{"type":"Hosted an Event","p1":8,"role1":"Host","p2":8,"role2":"Co-Host","p3":0,"role3":"","description":"Opened up their business for a mixer, lunch-and-learn, or open house."},{"type":"Big Ask Fulfilled","p1":3,"role1":"Helper","p2":0,"role2":"Requester","p3":0,"role3":"","description":"Answered someone's help request posted to the group."},{"type":"Spotlight/Presenter","p1":5,"role1":"Presenter","p2":0,"role2":"","p3":0,"role3":"","description":"Gave a deeper presentation on their own business to the group."},{"type":"Content Collab","p1":5,"role1":"Collaborator A","p2":5,"role2":"Collaborator B","p3":5,"role3":"Collaborator C","description":"Co-hosted a webinar or created content together."},{"type":"Story Share","p1":3,"role1":"Sharer","p2":0,"role2":"Featured Member","p3":0,"role3":"","description":"Shared a case study or success story that came from a group referral."},{"type":"Kudos","p1":0,"role1":"Giver (no points)","p2":1,"role2":"Receiver (gets the star)","p3":0,"role3":"","description":"Quick peer recognition — replaces the old Kudos Matrix tab."}],"multipliers":{"Small":0.5,"Medium":1,"Large":2},"refBonus":0.5,"activities":[{"id":"seed-2","date":"2026-08-24","type":"Referral Given","p1":"Aubrey Straub","p2":"Kay","p3":"","jobSize":"","notes":"Example row — Aubrey referred Kay to a potential client. Overwrite or delete this row.","value":"","seeded":true},{"id":"seed-3","date":"2026-08-27","type":"Closed Business","p1":"Mischa","p2":"Aubrey Straub","p3":"","jobSize":"Medium","notes":"Example row — Aubrey's referral turned into a portrait session. Overwrite or delete this row.","value":"","seeded":true},{"id":"seed-4","date":"2026-09-02","type":"One-on-One Meeting","p1":"Aubrey Straub","p2":"Abby Little","p3":"Maurissa","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-5","date":"2026-09-03","type":"One-on-One Meeting","p1":"Aubrey Straub","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-6","date":"2026-09-04","type":"One-on-One Meeting","p1":"Aubrey Straub","p2":"Mischa","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-7","date":"2026-09-02","type":"Meeting Attendance","p1":"Aubrey Straub","p2":"Leo Blizzard","p3":"Brian Arao","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-8","date":"2026-09-02","type":"Meeting Attendance","p1":"Amy Menendez","p2":"Abby Little","p3":"Maurissa","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-9","date":"2026-09-02","type":"Meeting Attendance","p1":"Mischa","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-10","date":"2026-09-02","type":"Meeting Role Volunteer","p1":"Abby Little","p2":"Aubrey Straub","p3":"","jobSize":"","notes":"Lunch duties and Convener","value":"","seeded":true},{"id":"seed-11","date":"2026-09-02","type":"Hosted an Event","p1":"Amy Menendez","p2":"","p3":"","jobSize":"","notes":"Venue","value":"","seeded":true},{"id":"seed-12","date":"2026-09-16","type":"Referral Given","p1":"Amy Menendez","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-13","date":"2026-09-16","type":"Closed Business","p1":"Kay","p2":"Amy Menendez","p3":"","jobSize":"Small","notes":"Work on Amy's house","value":"","seeded":true},{"id":"seed-14","date":"2026-09-16","type":"Referral Given","p1":"Abby Little","p2":"","p3":"","jobSize":"","notes":"Referred business to Mari","value":"","seeded":true,"r1":"Referrer"},{"id":"seed-15","date":"2026-09-16","type":"Referral Given","p1":"Aubrey Straub","p2":"Leo Blizzard","p3":"","jobSize":"","notes":"","value":"","seeded":true,"r1":"Referrer","r2":"Referree"},{"id":"seed-16","date":"2026-09-16","type":"Closed Business","p1":"Aubrey Straub","p2":"Leo Blizzard","p3":"","jobSize":"Small","notes":"Book cover design","value":"","seeded":true,"r1":"Referrer (bonus)","r2":"Closer"},{"id":"seed-17","date":"2026-09-16","type":"Referral Given","p1":"Abby Little","p2":"Maurissa","p3":"","jobSize":"Small","notes":"SIMPLE IRA set-up","value":"","seeded":true},{"id":"seed-18","date":"2026-09-16","type":"One-on-One Meeting","p1":"Mischa","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-19","date":"2026-09-16","type":"One-on-One Meeting","p1":"Aubrey Straub","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-20","date":"2026-09-16","type":"Closed Business","p1":"Aubrey Straub","p2":"Maurissa","p3":"Brian Arao","jobSize":"Medium","notes":"","value":"","seeded":true,"r2":"Closer","r3":"Referrer (bonus)"},{"id":"seed-21","date":"2026-09-16","type":"Meeting Attendance","p1":"Aubrey Straub","p2":"Leo Blizzard","p3":"Amy Menendez","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-22","date":"2026-09-16","type":"Meeting Attendance","p1":"Abby Little","p2":"Arend S","p3":"Maurissa","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-23","date":"2026-09-16","type":"Meeting Attendance","p1":"Kay","p2":"Mischa","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-24","date":"2026-09-16","type":"Testimonial Given","p1":"Abby Little","p2":"","p3":"","jobSize":"","notes":"Received 15 new clients as result of social shoutoutn from Mari","value":"","seeded":true}]};
@@ -475,6 +489,18 @@ function mergeConfig(d){configVersion=d.version;Object.assign(state,d.config)}
 
 // ---------- Views ----------
 function go(v){view=v;editingId=null;toggleMenu(false);render();window.scrollTo(0,0);refresh(false,true)}
+// Theme toggle: follows the device until someone picks; the choice is remembered in this browser.
+const THEME_STORE='kudos-tracker-theme';
+const ICONS={
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'};
+const currentTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+function paintThemeBtn(){
+ const b=document.getElementById('themeBtn'),dark=currentTheme()==='dark';
+ b.setAttribute('aria-pressed',String(dark));b.title=dark?'Switch to the light theme':'Switch to the dark theme';b.innerHTML=dark?ICONS.sun:ICONS.moon;
+}
+function toggleTheme(){const t=currentTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;store.set(THEME_STORE,t);paintThemeBtn()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtn);
 const NAV=[['dashboard','Dashboard'],['log','Log activity'],['kudos','Give kudos'],['history','KPI log'],['leaderboard','Leaderboard'],['key','Points key'],['members','Members'],['readme','Read me'],['profile','My profile']];
 let menuOpen=false;
 function toggleMenu(open){menuOpen=open??!menuOpen;document.body.classList.toggle('menu-open',menuOpen);document.getElementById('menuBtn').setAttribute('aria-expanded',String(menuOpen))}
@@ -486,10 +512,8 @@ function nav(){
  document.getElementById('menuLabel').textContent=(items.find(([v])=>v===view)||['','Menu'])[1];
 }
 function banner(){
- const el=document.getElementById('banner'),pill=document.getElementById('mode');
- const label=mode==='shared'?'Shared with the group':mode==='local'?'Saved in this browser only':mode==='loading'?'Loading…':mode==='recovery'?'Resetting password':'Signed out';
+ const el=document.getElementById('banner');
  document.getElementById('who').innerHTML=mode==='shared'||mode==='profile'?`<button class="secondary small" onclick="signOut()" title="Sign out${me?.email?' of '+esc(me.email):''}">Sign out</button>`:'';
- pill.className='pill'+(mode==='shared'?' shared':mode==='local'?' local':'');pill.title=label;pill.innerHTML=`<span>${label}</span>`;
  let html='';
  if(mode==='local')html=`<div class="notice warn"><b>The shared database isn't connected yet.</b> Entries you add are saved only in this browser, and nobody else will see them. <span class="hint">${esc(setupReason)}</span></div>`;
  const stranded=mode==='shared'?strandedEntries():[];
@@ -505,7 +529,8 @@ function activityText(a){
  return `<b>${esc(a.p1)}</b> logged ${esc(a.type)}${a.p2?` with ${[a.p2,a.p3].filter(Boolean).map(esc).join(' & ')}`:''}`;
 }
 // The supplied logo files, placed as is: Offset (horizontal) on white, Overlaid (stacked) in dark mode.
-const LOGO='<picture><source media="(prefers-color-scheme: dark)" srcset="brand/Overlaid.png" width="2932" height="2392"><img class="offset" src="brand/Offset.png" width="5848" height="2364" alt="The Network Effect: Connect ~ Contribute ~ Grow" decoding="async"></picture>';
+// Only the one for the current theme is shown, and lazy loading skips fetching the hidden one.
+const LOGO='<img class="offset" src="brand/Offset.png" width="5848" height="2364" alt="The Network Effect: Connect ~ Contribute ~ Grow" loading="lazy" decoding="async"><img class="overlaid" src="brand/Overlaid.png" width="2932" height="2392" alt="The Network Effect: Connect ~ Contribute ~ Grow" loading="lazy" decoding="async">';
 const TAGLINE='<p class="tagline"><span class="t-connect">Connect ~</span> <span class="t-contribute">Contribute ~</span> <span class="t-grow">Grow</span></p>';
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function dashboard(){
@@ -843,6 +868,7 @@ function render(){
 }
 window.addEventListener('focus',()=>refresh());
 setInterval(()=>{if(!document.hidden)refresh()},60000);
+paintThemeBtn();
 loadFeatures();
 if(recoveryToken){mode='recovery';render()}else{render();load()}
 </script></body></html>

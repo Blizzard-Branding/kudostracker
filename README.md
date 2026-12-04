@@ -19,7 +19,7 @@ Everyone signs in with an email and password (Supabase Auth). Every screen requi
 - **Members** can log, edit, and delete activity for anyone, like the spreadsheet, and change their own name, goal, and password under **My Profile**. Renaming yourself updates your past entries.
 - **Forgot your password?** on the sign-in screen emails a reset link and code, once reset emails are set up (below). Resetting signs the account out on its other devices. Until then, an organizer sets a temporary password.
 - **Organizers** can also change the Points Key, the Closed Business settings, and the roster (names, goals, roles), set a temporary password for someone who forgot theirs, and remove an account. A removed account's entries stay, and its roster name becomes free to claim again.
-- **Who's an organizer:** anyone whose email is in `ORGANIZER_EMAILS`, plus anyone an organizer promotes on the Members screen. If `ORGANIZER_EMAILS` is empty and nobody has been promoted, the first person to join becomes an organizer.
+- **Who's an organizer:** anyone whose email is in `ORGANIZER_EMAILS`, plus anyone an organizer promotes under **Admin > Members**. If `ORGANIZER_EMAILS` is empty and nobody has been promoted, the first person to join becomes an organizer.
 
 Accounts are created by the `/api/auth` function with the server key, already confirmed, because Supabase's built-in email only reaches your own Supabase team. Password reset emails need an email service connected to Supabase, so they're off until you set one up. Linking an account to the roster always requires the group passcode, so an account created any other way can't see anything.
 
@@ -35,7 +35,7 @@ The look follows **The Network Effect design system** (the brand's design system
 - **Logo:** `brand/Offset.png` and `brand/Overlaid.png` are the design system's files, unaltered. The logo appears above the sign-in screens and in the footer: `Offset.png` on white in light mode, `Overlaid.png` in dark mode (where Offset isn't allowed), at least 240px and 160px wide, with 48px of clear space. The compact header can't give it that clear space, so it shows the group's name as plain text. Never draw, trace, or retype the logo.
 - **Copy:** sentence case for headings and buttons, second person, and no em dashes.
 
-The layout never scrolls sideways, from a 360px phone up. Below 900px wide, the section tabs collapse into a **Menu** button. Tables turn each row into a stacked card on narrow screens: the leaderboard below 1000px, the KPI log and the organizer's Members table below 860px, and the smaller tables below 600px. The KPI log shows each person's role and points together, so it fits five columns on a laptop, and the Points key is a list of cards instead of a nine-column table.
+The layout never scrolls sideways, from a 360px phone up. **Points key** and **Members** sit under an **Admin** dropdown (everyone can view them; only organizers can edit). Below 900px wide, the section tabs collapse into a **Menu** button, where **Admin** expands in place. Tables turn each row into a stacked card on narrow screens: the leaderboard below 1000px, the KPI log and the organizer's Members table below 860px, and the smaller tables below 600px. The KPI log shows each person's role and points together, so it fits five columns on a laptop, and the Points key is a list of cards instead of a nine-column table.
 
 ## Set up the shared database
 

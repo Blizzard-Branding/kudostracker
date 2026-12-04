@@ -79,6 +79,13 @@ h1,h2,h3{margin:0}
 .nav button:hover{background:var(--surface-300);color:var(--ink)}
 .nav button.active{background:var(--action);color:var(--on-action)}
 .nav .nav-signout{display:none}
+/* Admin dropdown (a disclosure: a button that shows or hides a short list of pages) */
+.dropdown{position:relative;display:inline-flex}
+.dropdown-list{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:180px;flex-direction:column;gap:2px;padding:var(--space-2);background:var(--surface-100);border:1px solid var(--hairline);border-radius:var(--radius-md)}
+.dropdown.open .dropdown-list{display:flex}
+.dropdown-list button{text-align:left;border-radius:var(--radius-md)!important}
+.caret{display:inline-block;width:7px;height:7px;margin-left:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.dropdown.open .caret{transform:translateY(1px) rotate(-135deg)}
 .top .menu-btn{display:none}
 .top .menu-btn[hidden]{display:none!important}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:1px solid var(--hairline);border-radius:var(--radius-md);background:transparent;color:var(--ink);cursor:pointer;padding:0}
@@ -237,6 +244,8 @@ input::placeholder,textarea::placeholder{color:var(--ink-muted)}
  body.menu-open .nav{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding-bottom:var(--space-4)}
  body.menu-open .nav button{text-align:left;border-radius:var(--radius-md);padding:12px 14px;font-size:16px}
  body.menu-open .nav .nav-signout{display:block;color:var(--danger)}
+ body.menu-open .dropdown{flex-direction:column;align-items:stretch}
+ body.menu-open .dropdown-list{position:static;border:0;padding:2px 0 0 var(--space-4);min-width:0}
 }
 @media (max-width:700px){.slots{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){
@@ -488,7 +497,7 @@ async function saveConfig(renames=[]){
 function mergeConfig(d){configVersion=d.version;Object.assign(state,d.config)}
 
 // ---------- Views ----------
-function go(v){view=v;editingId=null;toggleMenu(false);render();window.scrollTo(0,0);refresh(false,true)}
+function go(v){view=v;editingId=null;adminOpen=false;toggleMenu(false);render();window.scrollTo(0,0);refresh(false,true)}
 // Theme toggle: follows the device until someone picks; the choice is remembered in this browser.
 const THEME_STORE='kudos-tracker-theme';
 const ICONS={
@@ -501,15 +510,28 @@ function paintThemeBtn(){
 }
 function toggleTheme(){const t=currentTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;store.set(THEME_STORE,t);paintThemeBtn()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtn);
-const NAV=[['dashboard','Dashboard'],['log','Log activity'],['history','KPI log'],['leaderboard','Leaderboard'],['key','Points key'],['members','Members'],['readme','Read me'],['profile','My profile']];
-let menuOpen=false;
+const NAV=[['dashboard','Dashboard'],['log','Log Kudos'],['history','KPI log'],['leaderboard','Leaderboard'],['admin','Admin'],['readme','Read me'],['profile','My profile']];
+const ADMIN=[['key','Points key'],['members','Members']]; // grouped under the Admin dropdown; organizers edit, members can view
+let menuOpen=false,adminOpen=false;
+function toggleAdmin(open){
+ adminOpen=open??!adminOpen;
+ document.querySelector('#nav .dropdown')?.classList.toggle('open',adminOpen);
+ document.getElementById('adminBtn')?.setAttribute('aria-expanded',String(adminOpen));
+}
+document.addEventListener('click',e=>{if(adminOpen&&!e.target.closest('.dropdown'))toggleAdmin(false)});
 function toggleMenu(open){menuOpen=open??!menuOpen;document.body.classList.toggle('menu-open',menuOpen);document.getElementById('menuBtn').setAttribute('aria-expanded',String(menuOpen))}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen){toggleMenu(false);document.getElementById('menuBtn').focus()}});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ if(adminOpen){toggleAdmin(false);document.getElementById('adminBtn').focus()}
+ else if(menuOpen){toggleMenu(false);document.getElementById('menuBtn').focus()}
+});
 function nav(){
  const on=['shared','local'].includes(mode),items=NAV.filter(([v])=>v!=='profile'||mode==='shared');
- document.getElementById('nav').innerHTML=on?items.map(([v,l])=>`<button class="${view===v?'active':''}" ${view===v?'aria-current="page"':''} onclick="go('${v}')">${l}</button>`).join('')+(mode==='shared'?'<button class="nav-signout" onclick="signOut()">Sign out</button>':''):'';
+ const tab=([v,l])=>`<button class="${view===v?'active':''}" ${view===v?'aria-current="page"':''} onclick="go('${v}')">${l}</button>`;
+ const admin=()=>`<div class="dropdown${adminOpen?' open':''}"><button class="${ADMIN.some(([v])=>v===view)?'active':''}" id="adminBtn" aria-expanded="${adminOpen}" aria-controls="adminList" onclick="toggleAdmin()">Admin<span class="caret" aria-hidden="true"></span></button><div class="dropdown-list" id="adminList">${ADMIN.map(tab).join('')}</div></div>`;
+ document.getElementById('nav').innerHTML=on?items.map(t=>t[0]==='admin'?admin():tab(t)).join('')+(mode==='shared'?'<button class="nav-signout" onclick="signOut()">Sign out</button>':''):'';
  const btn=document.getElementById('menuBtn');btn.hidden=!on;if(!on)toggleMenu(false);
- document.getElementById('menuLabel').textContent=(items.find(([v])=>v===view)||['','Menu'])[1];
+ document.getElementById('menuLabel').textContent=([...items,...ADMIN].find(([v])=>v===view)||['','Menu'])[1];
 }
 function banner(){
  const el=document.getElementById('banner');
@@ -712,10 +734,10 @@ function readme(){
  const g=state.members[0]?.goal||24,base=round2(100/g);
  return `<section class="card readme"><p class="eyebrow">How it works</p><h2>Read me</h2>
  <h3>How this app is organized</h3><ul>
- <li><b>Members:</b> the roster and each person’s Annual Goal (closes per year). Every other screen reads from this list.</li>
+ <li><b>Admin, then Members:</b> the roster and each person’s Annual Goal (closes per year). Every other screen reads from this list.</li>
  <li><b>My profile:</b> your public name, annual goal, and password.</li>
- <li><b>Points key:</b> the point value and role label for each activity, plus the Closed Business settings (job-size multipliers and the referrer bonus).</li>
- <li><b>Log activity:</b> add entries to one shared log, including kudos. Points and role labels fill in automatically.</li>
+ <li><b>Admin, then Points key:</b> the point value and role label for each activity, plus the Closed Business settings (job-size multipliers and the referrer bonus).</li>
+ <li><b>Log Kudos:</b> add entries to one shared log, kudos and every other activity. Points and role labels fill in automatically.</li>
  <li><b>KPI log:</b> every entry, with edit and delete.</li>
  <li><b>Leaderboard:</b> everyone’s points and the stats that matter most, plus 4 auto-computed badges.</li></ul>
  <h3>Closed Business: personalized scoring</h3>
@@ -726,7 +748,7 @@ function readme(){
  <li><b>One-on-One Meeting:</b> Person 1 and Person 2 are the two attendees. Both get points.</li>
  <li><b>Referral Given:</b> Person 1 is the Referrer (gets points). Person 2 is the Recipient: no points, but it’s on record, so referrals received show on the Leaderboard.</li>
  <li><b>Closed Business:</b> Person 1 is the Closer. Person 2 is the Referrer whose referral led to it. This powers the “who’s closing leads” and “whose leads are closing” stats.</li>
- <li><b>Kudos:</b> Person 1 is the giver (no points). Person 2 is the receiver (gets the star). Log them from the dashboard’s <b>Log Kudos</b> button or <b>Log activity</b>.</li></ul>
+ <li><b>Kudos:</b> Person 1 is the giver (no points). Person 2 is the receiver (gets the star). Log them with <b>Log Kudos</b>.</li></ul>
  <h3>Accounts</h3><p>Everyone signs in with their own account. To join, create an account with the group passcode, then pick your name from the roster (so you keep your history) or add yourself. Anyone signed in can log activity for anyone, like the spreadsheet. Organizers also manage the Points key and the roster. Forgot your password? Use <b>Forgot your password?</b> on the sign-in screen if your group has turned on reset emails, or ask an organizer to set a temporary one.</p>
  <h3>Value ($)</h3><p>Optional and not used in scoring. The group decided not to track dollar amounts for now.</p>
  <h3>The 4 auto-badges</h3><ul>${BADGES.map(([n,d])=>`<li><b>${n}:</b> ${d}.</li>`).join('')}</ul><p>When people tie, the badge lists all of them.</p>

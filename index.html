@@ -511,7 +511,7 @@ function paintThemeBtn(){
 function toggleTheme(){const t=currentTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;store.set(THEME_STORE,t);paintThemeBtn()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtn);
 const NAV=[['dashboard','Dashboard'],['log','Log Kudos'],['history','KPI log'],['leaderboard','Leaderboard'],['admin','Admin'],['readme','Read me'],['profile','My profile']];
-const ADMIN=[['key','Points key'],['members','Members']]; // grouped under the Admin dropdown; organizers edit, members can view
+const ADMIN=[['key','Points key'],['members','Members']]; // the Admin dropdown: organizers only
 let menuOpen=false,adminOpen=false;
 function toggleAdmin(open){
  adminOpen=open??!adminOpen;
@@ -526,7 +526,7 @@ document.addEventListener('keydown',e=>{
  else if(menuOpen){toggleMenu(false);document.getElementById('menuBtn').focus()}
 });
 function nav(){
- const on=['shared','local'].includes(mode),items=NAV.filter(([v])=>v!=='profile'||mode==='shared');
+ const on=['shared','local'].includes(mode),items=NAV.filter(([v])=>(v!=='profile'||mode==='shared')&&(v!=='admin'||canManage()));
  const tab=([v,l])=>`<button class="${view===v?'active':''}" ${view===v?'aria-current="page"':''} onclick="go('${v}')">${l}</button>`;
  const admin=()=>`<div class="dropdown${adminOpen?' open':''}"><button class="${ADMIN.some(([v])=>v===view)?'active':''}" id="adminBtn" aria-expanded="${adminOpen}" aria-controls="adminList" onclick="toggleAdmin()">Admin<span class="caret" aria-hidden="true"></span></button><div class="dropdown-list" id="adminList">${ADMIN.map(tab).join('')}</div></div>`;
  document.getElementById('nav').innerHTML=on?items.map(t=>t[0]==='admin'?admin():tab(t)).join('')+(mode==='shared'?'<button class="nav-signout" onclick="signOut()">Sign out</button>':''):'';
@@ -624,7 +624,6 @@ function leaderboardView(){
 }
 const LOCKED_TYPES=[CB,KUDOS]; // the app's scoring and Kudos form look these up by name
 function keyView(){
- if(!canManage())return keyReadOnly();
  const numIn=(i,f,label)=>`<input type="number" step="0.5" value="${esc(state.key[i][f])}" onchange="setKey(${i},'${f}',this)" aria-label="${esc(label)}">`;
  const txtIn=(i,f,label,extra='')=>`<input value="${esc(state.key[i][f])}" onchange="setKey(${i},'${f}',this)" aria-label="${esc(label)}" ${extra}>`;
  return `<section class="card"><h2>KPI points key</h2><p class="hint">The point value and role label for each person slot. Changes apply to every entry in the KPI log, past and future, just like editing the spreadsheet.</p><div class="ktypes">
@@ -633,13 +632,6 @@ function keyView(){
  <textarea onchange="setKey(${i},'description',this)" aria-label="${esc('Description, '+k.type)}">${esc(k.description)}</textarea></div>`}).join('')}
  </div><button class="secondary" style="margin-top:var(--space-4)" onclick="addType()">Add activity type</button></section>
  <section class="card"><h2>Closed Business settings</h2><div style="max-width:360px">${Object.entries(state.multipliers).map(([k,v])=>`<div class="settingrow"><label for="mult-${esc(k)}">${esc(k)}</label><input id="mult-${esc(k)}" type="number" step="0.1" value="${esc(v)}" data-size="${esc(k)}" onchange="setMultiplier(this)"></div>`).join('')}<div class="settingrow"><label for="refbonus">Referrer bonus %</label><input id="refbonus" type="number" step="5" value="${fmt(num(state.refBonus)*100)}" onchange="setRefBonus(this)"></div></div><p class="hint">Closer points = ROUND((100 / their Annual Goal) × Job Size Multiplier, 2). Referrer bonus = ROUND(Closer points × Referrer Bonus %, 2).</p></section>`;
-}
-function keyReadOnly(){
- const pts=(k,i)=>k.type===CB&&i<3?esc(k['p'+i]):`${fmt(num(k['p'+i]))} ${num(k['p'+i])===1?'pt':'pts'}`;
- return `<section class="card"><h2>KPI points key</h2><p class="hint">The point value and role label for each person slot. Organizers can change these.</p><div class="ktypes ro">
- ${state.key.map(k=>`<div class="ktype"><h3>${esc(k.type)}</h3><ul class="slot-list">${SLOTS.filter(s=>k['role'+s]).map(s=>`<li><span>${esc(k['role'+s])}</span><b>${pts(k,s)}</b></li>`).join('')}</ul><p class="hint">${esc(k.description)}</p></div>`).join('')}
- </div></section>
- <section class="card"><h2>Closed Business settings</h2><div style="max-width:360px">${Object.entries(state.multipliers).map(([k,v])=>`<div class="settingrow"><span>${esc(k)}</span><b>${fmt(v)}x</b></div>`).join('')}<div class="settingrow"><span>Referrer bonus</span><b>${fmt(num(state.refBonus)*100)}%</b></div></div><p class="hint">Closer points = ROUND((100 / their Annual Goal) × Job Size Multiplier, 2). Referrer bonus = ROUND(Closer points × Referrer Bonus %, 2).</p></section>`;
 }
 async function setKey(i,f,el){
  const k=state.key[i],before=k[f];
@@ -668,12 +660,8 @@ function membersView(){
  <div class="row-actions"><button class="secondary" onclick="exportData()">Export backup</button>${mode==='local'?`<label class="secondary">Import backup<input type="file" accept="application/json" hidden onchange="importData(this)"></label><button class="secondary danger" onclick="resetData()">Reset to spreadsheet data</button>`:''}</div>
  <p class="hint">Removing a member works like removing them from the spreadsheet’s Lists tab: their past entries stay in the KPI log but no longer count toward the leaderboard.</p></section>`;
  const intro=`<p class="hint">Annual goal = how many clients or closes that person is aiming for this year. It sets their personal Closed Business points (100 ÷ goal). A blank goal counts as 100.</p>`;
- const role=m=>`<span class="role ${m.role==='organizer'?'organizer':''}">${m.role==='organizer'?'Organizer':'Member'}</span>`;
  const acct=m=>m.claimed?'<span class="acct on">Account linked</span>':'<span class="acct">No account yet</span>';
  const you=m=>m.id===me?.memberId?' <span class="hint">(you)</span>':'';
- if(!canManage())return `<div class="admin-grid"><section class="card"><h2>Members and annual goals</h2>${intro}<div class="tblwrap"><table class="rtable rt-600"><thead><tr><th>Name</th><th class="num">Annual goal</th><th>Role</th><th>Account</th></tr></thead><tbody>
- ${state.members.map(m=>`<tr><td class="cell-title" data-label="Name"><span><b>${esc(m.name)}</b>${you(m)}</span></td><td class="num" data-label="Annual goal">${m.goal==null?'':fmt(m.goal)}</td><td data-label="Role">${role(m)}</td><td data-label="Account">${acct(m)}</td></tr>`).join('')}
- </tbody></table></div><p class="hint">Organizers manage the roster. To change your own name or goal, go to <a href="#" onclick="go('profile');return false">My profile</a>.</p></section>${data}</div>`;
  if(!shared)return `<div class="admin-grid"><section class="card"><h2>Members and annual goals</h2>${intro}
  ${state.members.map((m,i)=>`<div class="memberedit"><input value="${esc(m.name)}" aria-label="Name" onchange="renameMember(${i},this)"><input type="number" min="1" value="${esc(m.goal??'')}" aria-label="Annual goal" onchange="setGoal(${i},this)"><button class="secondary small danger" onclick="removeMember(${i})">Remove</button></div>`).join('')}
  <div class="memberedit" style="margin-top:var(--space-4)"><input id="newName" placeholder="New member’s name" aria-label="New member’s name"><input id="newGoal" type="number" min="1" value="24" aria-label="Annual goal"><button class="secondary small" onclick="addMember()">Add</button></div></section>${data}</div>`;
@@ -734,9 +722,9 @@ function readme(){
  const g=state.members[0]?.goal||24,base=round2(100/g);
  return `<section class="card readme"><p class="eyebrow">How it works</p><h2>Read me</h2>
  <h3>How this app is organized</h3><ul>
- <li><b>Admin, then Members:</b> the roster and each person’s Annual Goal (closes per year). Every other screen reads from this list.</li>
+ <li><b>Admin, then Members</b> (organizers only)<b>:</b> the roster and each person’s Annual Goal (closes per year). Every other screen reads from this list.</li>
  <li><b>My profile:</b> your public name, annual goal, and password.</li>
- <li><b>Admin, then Points key:</b> the point value and role label for each activity, plus the Closed Business settings (job-size multipliers and the referrer bonus).</li>
+ <li><b>Admin, then Points key</b> (organizers only)<b>:</b> the point value and role label for each activity, plus the Closed Business settings (job-size multipliers and the referrer bonus).</li>
  <li><b>Log Kudos:</b> add entries to one shared log, kudos and every other activity. Points and role labels fill in automatically.</li>
  <li><b>KPI log:</b> every entry, with edit and delete.</li>
  <li><b>Leaderboard:</b> everyone’s points and the stats that matter most, plus 4 auto-computed badges.</li></ul>
@@ -869,6 +857,7 @@ function signOut(){
  signedOut();
 }
 function render(){
+ if(ADMIN.some(([v])=>v===view)&&!canManage())view='dashboard'; // Admin pages are for organizers
  nav();banner();
  const m=document.getElementById('main');
  if(mode==='loading'){m.innerHTML='<div class="empty">Loading…</div>';return}

@@ -510,8 +510,8 @@ function paintThemeBtn(){
 }
 function toggleTheme(){const t=currentTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;store.set(THEME_STORE,t);paintThemeBtn()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtn);
-const NAV=[['dashboard','Dashboard'],['log','Log Kudos'],['history','KPI log'],['leaderboard','Leaderboard'],['admin','Admin'],['readme','Read me'],['profile','My profile']];
-const ADMIN=[['key','Points key'],['members','Members']]; // the Admin dropdown: organizers only
+const NAV=[['dashboard','Dashboard'],['log','Log Kudos'],['history','KPI log'],['leaderboard','Leaderboard'],['admin','Admin'],['profile','My profile']];
+const ADMIN=[['key','Points key'],['members','Members'],['readme','Read me']]; // the Admin dropdown: organizers only
 let menuOpen=false,adminOpen=false;
 function toggleAdmin(open){
  adminOpen=open??!adminOpen;
@@ -722,9 +722,9 @@ function readme(){
  const g=state.members[0]?.goal||24,base=round2(100/g);
  return `<section class="card readme"><p class="eyebrow">How it works</p><h2>Read me</h2>
  <h3>How this app is organized</h3><ul>
- <li><b>Admin, then Members</b> (organizers only)<b>:</b> the roster and each person’s Annual Goal (closes per year). Every other screen reads from this list.</li>
+ <li><b>Admin, then Members:</b> the roster and each person’s Annual Goal (closes per year). Every other screen reads from this list.</li>
  <li><b>My profile:</b> your public name, annual goal, and password.</li>
- <li><b>Admin, then Points key</b> (organizers only)<b>:</b> the point value and role label for each activity, plus the Closed Business settings (job-size multipliers and the referrer bonus).</li>
+ <li><b>Admin, then Points key:</b> the point value and role label for each activity, plus the Closed Business settings (job-size multipliers and the referrer bonus).</li>
  <li><b>Log Kudos:</b> add entries to one shared log, kudos and every other activity. Points and role labels fill in automatically.</li>
  <li><b>KPI log:</b> every entry, with edit and delete.</li>
  <li><b>Leaderboard:</b> everyone’s points and the stats that matter most, plus 4 auto-computed badges.</li></ul>

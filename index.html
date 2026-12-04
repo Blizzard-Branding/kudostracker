@@ -19,6 +19,7 @@
  --ink:#1a1433;--ink-muted:#5e5a78;--link:#3118bf;--accent-text:#8c45ff;
  --action:#3118bf;--action-hover:#8c18bf;--on-action:#ffffff;--focus-ring:#8c45ff;
  --display-ink:#3118bf;--offset-shadow:#1a1433;
+ --display-shadow:#ffb0e0; /* headline shadow in light mode, chosen by the group; dark mode uses offset-shadow */
  --shadow-offset:4px 4px 0 #1a1433;--shadow-offset-sm:2px 2px 0 #1a1433;
  --danger:var(--overlap-plum);
  --font-display:"DK Kaikoura","Josefin Sans","Futura",system-ui,sans-serif;
@@ -32,7 +33,7 @@
  --surface-100:#120e26;--surface-200:#1c1736;--surface-300:#2a2450;--hairline:#342d5c;
  --ink:#f5f3fb;--ink-muted:#a9a5c2;--link:#8fb5ff;--accent-text:#317fff;
  --action:#8c45ff;--action-hover:#3145ff;--focus-ring:#ff5abf;
- --display-ink:#f5f3fb;--offset-shadow:#000000;
+ --display-ink:#f5f3fb;--offset-shadow:#000000;--display-shadow:#000000;
  --shadow-offset:4px 4px 0 #000000;--shadow-offset-sm:2px 2px 0 #000000;
  --danger:var(--grow-pink);
 }}
@@ -46,7 +47,7 @@ h1,h2,h3{margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* Display type: DK Kaikoura is capitals only, so the fallback is set in capitals too. 20px and up only. */
-.display{font-family:var(--font-display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;color:var(--display-ink);text-shadow:2px 2px 0 var(--offset-shadow);line-height:1}
+.display{font-family:var(--font-display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;color:var(--display-ink);text-shadow:2px 2px 0 var(--display-shadow);line-height:1}
 .eyebrow{font-family:var(--font-display);font-size:24px;line-height:28px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin:0 0 var(--space-2)}
 .tagline{font-family:var(--font-display);font-size:22px;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;margin:0}
 .t-connect{color:var(--connect-blue)}.t-contribute{color:var(--contribute-violet)}.t-grow{color:var(--grow-pink)}

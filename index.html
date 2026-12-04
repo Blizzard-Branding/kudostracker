@@ -660,7 +660,7 @@ function membersView(){
  <div class="row-actions"><button class="secondary" onclick="exportData()">Export backup</button>${mode==='local'?`<label class="secondary">Import backup<input type="file" accept="application/json" hidden onchange="importData(this)"></label><button class="secondary danger" onclick="resetData()">Reset to spreadsheet data</button>`:''}</div>
  <p class="hint">Removing a member works like removing them from the spreadsheet’s Lists tab: their past entries stay in the KPI log but no longer count toward the leaderboard.</p></section>`;
  const intro=`<p class="hint">Annual goal = how many clients or closes that person is aiming for this year. It sets their personal Closed Business points (100 ÷ goal). A blank goal counts as 100.</p>`;
- const acct=m=>m.claimed?'<span class="acct on">Account linked</span>':'<span class="acct">No account yet</span>';
+ const acct=m=>m.claimed?'<span class="acct on">Signed up</span>':'<span class="acct">Not signed up yet</span>';
  const you=m=>m.id===me?.memberId?' <span class="hint">(you)</span>':'';
  if(!shared)return `<div class="admin-grid"><section class="card"><h2>Members and annual goals</h2>${intro}
  ${state.members.map((m,i)=>`<div class="memberedit"><input value="${esc(m.name)}" aria-label="Name" onchange="renameMember(${i},this)"><input type="number" min="1" value="${esc(m.goal??'')}" aria-label="Annual goal" onchange="setGoal(${i},this)"><button class="secondary small danger" onclick="removeMember(${i})">Remove</button></div>`).join('')}

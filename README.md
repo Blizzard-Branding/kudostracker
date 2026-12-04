@@ -26,9 +26,15 @@ If the database isn't reachable, the app still works, but entries are saved only
 
 ## Design
 
-The look matches the Network Effect landing page (`Blizzard-Branding/networkeffect`, live at networkeffectsac.com). The tracker uses the same color tokens on `:root`, Jost for headings and Inter for body text from Google Fonts, the same buttons, and the same animated network behind the dashboard hero. The animation stops under `prefers-reduced-motion` and when the tab is hidden. To change a brand color, update it in both repositories.
+The look follows **The Network Effect brand system** (the "brand system for AI assistants" file):
 
-Following the landing page's house style, the copy uses no em dashes.
+- **Colors:** only the brand tokens, defined once on `:root` in `index.html`. The page is light by default and switches to the brand's dark tokens when a device is set to dark mode. There are no gradients.
+- **Type:** Inter for body text. Headlines, eyebrows, and the tagline use the display stack (`DK Kaikoura`, then Josefin Sans), set in capitals and never below 20px. DK Kaikoura itself isn't loaded: the font file wasn't supplied, and its license may allow personal use only, so check the license before adding it.
+- **Signature details:** the solid offset shadow appears on at most two elements per screen. The tagline is always written "Connect ~ Contribute ~ Grow", with each word in its color.
+- **Logo:** not shown yet. The brand allows only the supplied `Offset.png` or `Overlaid.png`, placed as is, and they weren't supplied. A comment in the header marks where `Offset.png` goes. Never draw, trace, or retype the logo.
+- **Copy:** sentence case for headings and buttons, second person, and no em dashes.
+
+The layout never scrolls sideways, from a 360px phone up. Below 900px wide, the section tabs collapse into a **Menu** button. Tables turn each row into a stacked card on narrow screens: the leaderboard below 1000px, the KPI log and the organizer's Members table below 860px, and the smaller tables below 600px. The KPI log shows each person's role and points together, so it fits five columns on a laptop, and the Points key is a list of cards instead of a nine-column table.
 
 ## Set up the shared database
 

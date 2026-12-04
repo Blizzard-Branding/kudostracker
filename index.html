@@ -2,205 +2,300 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kudos Tracker | Network Effect</title>
-<meta name="description" content="Network Effect's shared log of referrals, 1:1s, closed business, and kudos.">
+<title>Kudos Tracker | The Network Effect</title>
+<meta name="description" content="The Network Effect's shared log of referrals, 1:1s, closed business, and kudos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Inter is the brand body face. DK Kaikoura (display) wasn't supplied and its license may be personal-use only,
+     so headlines fall back to Josefin Sans, the brand's listed substitute. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Josefin+Sans:wght@400&display=swap" rel="stylesheet">
 <style>
-/* Network Effect brand tokens, shared with the landing page (networkeffectsac.com). */
+/* The Network Effect brand system: light by default, dark when the device asks for it.
+   Use only these colors. No gradients. The solid offset shadow goes on two elements per screen at most. */
 :root{
- --navy-900:#0E1324;--navy-800:#151C31;--navy-700:#1B2338;--navy-500:#3B4759;
- --orange-300:#EFBE62;--orange-600:#DD6A13;
- --teal-500:#178C8C;--teal-600:#11787A;--teal-900:#0A3A54;
- --tan-300:#C09C64;--tan-600:#6B5828;--tan-800:#4C3F1C;
- --peri-200:#BFCDE1;--peri-500:#9AA2C4;--peri-600:#6B709C;
- --cream-200:#EFE8DC;--peach-400:#E9AF87;
- --green-400:#9BE617;--green-700:#17980E;
- --white-50:#FCFCF9;--white-200:#EDEBDE;
- --bg:var(--navy-900);--surface:var(--navy-800);--ink:var(--white-50);--ink-soft:#C7D0DE;--ink-muted:#A9B3C4;
- --ink-dark:#11162A;--rule:rgba(191,205,225,.14);--rule-strong:rgba(191,205,225,.28);--danger:#FF9B8A;
- --radius-lg:28px;--radius-md:18px;--radius-sm:12px;
- --gutter:clamp(16px,4vw,40px);--maxw:1140px;
- --font-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+ --connect-blue:#317fff;--contribute-violet:#8c45ff;--grow-pink:#ff5abf;
+ --overlap-electric:#3145ff;--overlap-slate:#315abf;--overlap-plum:#8c18bf;--network-indigo:#3118bf;
+ --surface-100:#ffffff;--surface-200:#f5f3fb;--surface-300:#ece8f7;--hairline:#dcd7ec;
+ --ink:#1a1433;--ink-muted:#5e5a78;--link:#3118bf;--accent-text:#8c45ff;
+ --action:#3118bf;--action-hover:#8c18bf;--on-action:#ffffff;--focus-ring:#8c45ff;
+ --display-ink:#3118bf;--offset-shadow:#1a1433;
+ --shadow-offset:4px 4px 0 #1a1433;--shadow-offset-sm:2px 2px 0 #1a1433;
+ --danger:var(--overlap-plum);
+ --font-display:"DK Kaikoura","Josefin Sans","Futura",system-ui,sans-serif;
  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
- --shadow-card:0 24px 60px -24px rgba(5,9,20,.75);
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
+ --radius-sm:6px;--radius-md:12px;--radius-lg:24px;--radius-pill:999px;
+ --gutter:clamp(16px,4vw,40px);--maxw:1140px;
+ color-scheme:light dark;
 }
+@media (prefers-color-scheme:dark){:root{
+ --surface-100:#120e26;--surface-200:#1c1736;--surface-300:#2a2450;--hairline:#342d5c;
+ --ink:#f5f3fb;--ink-muted:#a9a5c2;--link:#8fb5ff;--accent-text:#317fff;
+ --action:#8c45ff;--action-hover:#3145ff;--focus-ring:#ff5abf;
+ --display-ink:#f5f3fb;--offset-shadow:#000000;
+ --shadow-offset:4px 4px 0 #000000;--shadow-offset-sm:2px 2px 0 #000000;
+ --danger:var(--grow-pink);
+}}
 *,*::before,*::after{box-sizing:border-box}
-html{color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--surface-100);color:var(--ink);font:400 16px/24px var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
-a{color:inherit}
-h1,h2,h3,.display{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
-:where(a,button,input,select,textarea,label):focus-visible{outline:3px solid var(--orange-300);outline-offset:2px;border-radius:6px}
+a{color:var(--link)}
+h1,h2,h3{margin:0}
+:where(a,button,input,select,textarea,summary,label):focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 .wrap{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gutter)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-/* header */
-.top{position:sticky;top:0;z-index:50;background:rgba(14,19,36,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
-.top-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.brand{display:flex;align-items:center;min-width:0;font-family:var(--font-display)}
-.brand-name{font-size:1.02rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
-.brand-sub{margin-left:14px;padding-left:14px;border-left:1px solid var(--rule-strong);color:var(--ink-muted);font-size:.98rem;letter-spacing:.02em;white-space:nowrap}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);font-size:.8rem;color:var(--ink-muted);white-space:nowrap}
-.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--peri-500);flex:none}
-.pill.shared::before{background:var(--green-400)}.pill.local::before{background:var(--orange-300)}
-.nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.nav button{border:1px solid var(--rule);background:transparent;color:var(--ink-muted);padding:8px 16px;border-radius:999px;white-space:nowrap;cursor:pointer;font-weight:500;font-size:.92rem;transition:color .18s ease,border-color .18s ease,background-color .18s ease}
-.nav button:hover{color:var(--ink);border-color:var(--rule-strong)}
-.nav button.active{background:var(--white-50);border-color:var(--white-50);color:var(--ink-dark)}
-#banner:not(:empty){padding-top:22px}
-main{padding-block:26px 56px;min-height:60vh}
-.foot{border-top:1px solid var(--rule);padding-block:28px 40px;color:var(--ink-muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
-.foot .brand-name{font-family:var(--font-display);font-size:.82rem;color:var(--ink-soft)}
-.foot a{text-decoration:none}.foot a:hover{color:var(--ink)}
-
-/* type */
-.eyebrow{font-family:var(--font-display);font-size:.75rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--orange-300);margin:0 0 14px}
-.hint{font-size:.85rem;color:var(--ink-muted);font-weight:400;margin-top:5px}
+/* Display type: DK Kaikoura is capitals only, so the fallback is set in capitals too. 20px and up only. */
+.display{font-family:var(--font-display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;color:var(--display-ink);text-shadow:2px 2px 0 var(--offset-shadow);line-height:1}
+.eyebrow{font-family:var(--font-display);font-size:24px;line-height:28px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin:0 0 var(--space-2)}
+.tagline{font-family:var(--font-display);font-size:22px;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;margin:0}
+.t-connect{color:var(--connect-blue)}.t-contribute{color:var(--contribute-violet)}.t-grow{color:var(--grow-pink)}
+.hint{font-size:14px;line-height:20px;color:var(--ink-muted);font-weight:400;margin-top:var(--space-1)}
 .empty{color:var(--ink-muted);font-style:italic}
 
-/* buttons */
-.btn,.submit{display:inline-flex;align-items:center;justify-content:center;gap:.6em;font-weight:600;font-size:.97rem;padding:13px 26px;border-radius:999px;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:transform .18s ease,background-color .18s ease,border-color .18s ease}
-.btn:hover,.submit:hover{transform:translateY(-2px)}
-.btn-primary,.submit{background:linear-gradient(180deg,var(--orange-300),var(--orange-600));color:#2A1603}
-.btn-primary:hover,.submit:hover{background:linear-gradient(180deg,#F4C877,#E8761B)}
-.btn-ghost{border-color:rgba(191,205,225,.32);background:transparent;color:var(--ink)}
-.btn-ghost:hover{border-color:var(--peri-200);background:rgba(191,205,225,.09)}
-.btn-lg{padding:16px 32px;font-size:1.02rem}
-.submit{width:100%;padding:15px;font-size:1rem;margin-top:6px}
-.submit:disabled{opacity:.6;cursor:wait;transform:none}
-.secondary{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rule-strong);background:transparent;color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:500;font-size:.92rem;transition:border-color .18s ease,background-color .18s ease}
-.secondary:hover{border-color:var(--peri-200);background:rgba(191,205,225,.08)}
-.secondary.small{padding:6px 12px;font-size:.84rem}
-.secondary.wide{width:100%;margin-top:10px;padding:13px}
-.secondary.danger{color:var(--danger);border-color:rgba(255,155,138,.35)}
-.secondary.danger:hover{background:rgba(255,155,138,.08);border-color:var(--danger)}
+/* Header and navigation */
+.top{position:sticky;top:0;z-index:50;background:var(--surface-100);border-bottom:1px solid var(--hairline)}
+.top-inner{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-height:64px}
+.brand{display:flex;align-items:baseline;gap:var(--space-3);min-width:0;flex-wrap:wrap}
+.brand-name{font-weight:600;font-size:17px;white-space:nowrap}
+.brand-sub{color:var(--ink-muted);font-size:15px;white-space:nowrap}
+.top-right{display:flex;align-items:center;gap:var(--space-2);flex:none}
+.pill{display:inline-flex;align-items:center;gap:var(--space-2);padding:4px 12px;border-radius:var(--radius-pill);border:1px solid var(--hairline);font-size:13px;line-height:20px;color:var(--ink-muted);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink-muted);flex:none}
+.pill.shared::before{background:var(--connect-blue)}.pill.local::before{background:var(--grow-pink)}
+.nav{display:flex;flex-wrap:wrap;gap:var(--space-1);padding-bottom:var(--space-3)}
+.nav:empty{display:none}
+.nav button{border:0;background:transparent;color:var(--ink-muted);padding:8px 14px;border-radius:var(--radius-pill);white-space:nowrap;cursor:pointer;font-weight:600;font-size:14px;line-height:20px}
+.nav button:hover{background:var(--surface-300);color:var(--ink)}
+.nav button.active{background:var(--action);color:var(--on-action)}
+.nav .nav-signout{display:none}
+.top .menu-btn{display:none}
+.top .menu-btn[hidden]{display:none!important}
+.menu-icon{width:16px;height:2px;background:currentColor;border-radius:2px;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor;margin:0 4px}
+#banner:not(:empty){padding-top:var(--space-6)}
+main{padding-block:var(--space-6) var(--space-12);min-height:60vh}
+.foot{border-top:1px solid var(--hairline);padding-block:var(--space-8) var(--space-12);color:var(--ink-muted);font-size:14px;line-height:20px;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-8);justify-content:space-between}
+.foot .brand-name{color:var(--ink);font-size:15px}
+.foot-links{display:flex;flex-direction:column;gap:2px}
 
-/* cards */
-.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-md);padding:clamp(20px,3vw,30px)}
-.card h2{font-size:clamp(1.35rem,2.6vw,1.65rem);font-weight:500;margin:0 0 18px}
-.card+.card{margin-top:18px}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+/* Buttons */
+.btn,.submit{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:var(--space-3) var(--space-4);border:2px solid var(--action);border-radius:var(--radius-md);background:var(--action);color:var(--on-action);font:600 15px/20px var(--font-body);letter-spacing:.01em;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s,border-color .15s,transform .1s,box-shadow .1s}
+.btn:hover,.submit:hover{background:var(--action-hover);border-color:var(--action-hover)}
+.btn-lg{padding:14px 22px;font-size:16px}
+.btn-offset{box-shadow:var(--shadow-offset)}
+.btn-offset:active{transform:translate(2px,2px);box-shadow:var(--shadow-offset-sm)}
+.btn-secondary,.secondary{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn-secondary:hover,.secondary:hover{background:var(--surface-300);border-color:var(--ink)}
+.secondary{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:8px 14px;border-radius:var(--radius-md);cursor:pointer;font:600 14px/20px var(--font-body);white-space:nowrap}
+.secondary.small{padding:4px 10px;font-size:13px}
+.secondary.wide{width:100%;margin-top:var(--space-3);padding:var(--space-3)}
+.secondary.danger{color:var(--danger);border-color:var(--danger)}
+.submit{width:100%;padding:14px;font-size:16px;margin-top:var(--space-2)}
+.submit:disabled{opacity:.6;cursor:wait}
+
+/* Cards */
+.card{background:var(--surface-200);color:var(--ink);border:1px solid var(--hairline);border-radius:var(--radius-lg);padding:clamp(20px,3vw,var(--space-8));min-width:0}
+.card-offset{background:var(--surface-100);border:2px solid var(--offset-shadow);box-shadow:var(--shadow-offset)}
+.card h2{font:600 22px/30px var(--font-body);margin:0 0 var(--space-4)}
+.card h3{font:600 18px/26px var(--font-body)}
+.card p{margin:0 0 var(--space-3)}
+.card>.hint:last-child{margin:var(--space-4) 0 0}
+.card+.card{margin-top:var(--space-6)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--space-6)}
 .grid .card+.card{margin-top:0}
-.hero{position:relative;overflow:hidden;isolation:isolate;border:0;border-radius:var(--radius-lg);background:linear-gradient(170deg,var(--navy-500) 0%,var(--navy-700) 46%,var(--navy-900) 100%);box-shadow:var(--shadow-card);padding:clamp(28px,4.5vw,48px)}
-#net{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.55;pointer-events:none}
-.hero>:not(#net){position:relative;z-index:1}
-.hero-title{font-weight:300;font-size:clamp(2.1rem,4.6vw,3rem);line-height:1.06;max-width:14ch}
-.hero .tagline{font-family:var(--font-display);font-size:clamp(.68rem,1.5vw,.82rem);letter-spacing:.38em;text-transform:uppercase;color:var(--peri-200);margin:22px 0 0}
-.hero .hero-sub{margin:22px 0 0;color:var(--ink-soft);max-width:44ch;font-size:1.05rem}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero-title{font-size:clamp(40px,5.4vw,64px);max-width:12ch;margin:var(--space-2) 0 var(--space-4)}
+.hero .hero-sub{margin:var(--space-4) 0 0;color:var(--ink-muted);font-size:18px;line-height:28px;max-width:42ch}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
 
-/* badges: the orange "mission" card */
-.badges-card{background:linear-gradient(175deg,var(--orange-300) 0%,var(--orange-600) 100%);color:var(--ink-dark);border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
-.badges-card .eyebrow{color:#3A1F06}
-.badges{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.badge{padding:14px 16px;border-radius:var(--radius-sm);background:rgba(252,252,249,.28);border:1px solid rgba(36,18,3,.1)}
-.badge-name{font-family:var(--font-display);font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#2A1603}
-.badge-winner{display:block;font-family:var(--font-display);font-size:1.12rem;font-weight:500;line-height:1.25;margin:6px 0 4px;color:var(--ink-dark)}
-.badge small{display:block;font-size:.8rem;line-height:1.4;color:#2A1603}
+/* Badges: one brand color per badge, white text */
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.badge{padding:14px 16px;border-radius:var(--radius-md);color:#fff}
+.badge.b1{background:var(--overlap-plum)}.badge.b2{background:var(--overlap-slate)}.badge.b3{background:var(--overlap-electric)}.badge.b4{background:var(--contribute-violet)}
+.badge-name{display:block;font-weight:600;font-size:14px;line-height:20px}
+.badge-winner{display:block;font-weight:600;font-size:18px;line-height:24px;margin:var(--space-1) 0}
+.badge small{display:block;font-size:13px;line-height:18px}
 
-/* leaderboard + feed */
-.rankrow{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+/* Leaderboard and recent activity */
+.rankrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:var(--space-3);align-items:center;padding:var(--space-3) 0;border-bottom:1px solid var(--hairline)}
 .rankrow:last-child{border-bottom:0}
-.rank{font-family:var(--font-display);color:var(--orange-300);letter-spacing:.06em}
+.rank{font-weight:600;color:var(--ink-muted)}
 .rankrow b{font-weight:600}
-.score{font-family:var(--font-display);font-size:1.15rem;font-weight:500}
-.bar{height:5px;background:rgba(191,205,225,.12);border-radius:999px;overflow:hidden;margin-top:8px}
-.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--orange-300),var(--orange-600));border-radius:999px}
-.feed{display:flex;flex-direction:column;gap:10px}
-.feeditem{display:flex;gap:12px;padding:12px 14px;border-radius:var(--radius-sm);background:rgba(191,205,225,.04);border:1px solid var(--rule);color:var(--ink-soft);line-height:1.45}
-.feeditem b{color:var(--ink);font-weight:600}
-.feeditem small{display:block;margin-top:3px;color:var(--ink-muted)}
-.dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--peri-500)}
-.dot.kudos{background:var(--orange-300)}.dot.closed{background:var(--teal-500)}.dot.referral{background:var(--tan-300)}.dot.meeting{background:var(--peri-200)}
+.score{font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--surface-300);border-radius:var(--radius-pill);overflow:hidden;margin-top:var(--space-2)}
+.bar span{display:block;height:100%;background:var(--connect-blue);border-radius:var(--radius-pill)}
+.feed{display:flex;flex-direction:column;gap:var(--space-2)}
+.feeditem{display:flex;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--surface-100);border:1px solid var(--hairline);line-height:22px;min-width:0;overflow-wrap:anywhere}
+.feeditem small{display:block;margin-top:2px;color:var(--ink-muted);font-size:13px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--ink-muted)}
+.dot.kudos{background:var(--grow-pink)}.dot.closed{background:var(--contribute-violet)}.dot.referral{background:var(--connect-blue)}.dot.meeting{background:var(--overlap-slate)}
 
-/* forms */
-.form{max-width:660px;margin:auto}
-.field{margin-bottom:16px}
-.field label{display:block;font-weight:600;margin-bottom:7px;font-size:.95rem}
-.field input,.field select,.field textarea,.memberedit input,.settingrow input,.toolbar select,.tbl input,.tbl textarea{width:100%;padding:12px 14px;border:1px solid rgba(191,205,225,.2);border-radius:var(--radius-sm);background:var(--navy-900);color:var(--ink)}
-.field textarea{min-height:96px;resize:vertical}
-input::placeholder,textarea::placeholder{color:#7D879A}
-.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--rule-strong)}
-.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card .lead{color:var(--ink-muted);margin:-6px 0 20px}
-.notice{background:rgba(23,140,140,.12);border:1px solid rgba(23,140,140,.35);border-left:3px solid var(--teal-500);padding:14px 16px;border-radius:var(--radius-sm);color:#D5E7EA;margin-bottom:18px}
-.notice.warn{background:rgba(239,190,98,.1);border-color:rgba(239,190,98,.35);border-left-color:var(--orange-300);color:#F5E3C2}
-.notice .hint{color:inherit;opacity:.8}
-.notice button{margin:10px 8px 0 0}
+/* Forms */
+.form{max-width:640px;margin:auto}
+.field{margin-bottom:var(--space-4)}
+.field label{display:block;font-weight:600;font-size:15px;margin-bottom:var(--space-2)}
+input:not([type=file]),select,textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--hairline);border-radius:var(--radius-sm);background:var(--surface-300);color:var(--ink)}
+input[readonly]{color:var(--ink-muted)}
+textarea{min-height:88px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--ink-muted)}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.card .lead{color:var(--ink-muted);margin:0 0 var(--space-6)}
+.notice{background:var(--surface-100);border:1px solid var(--hairline);border-left:4px solid var(--connect-blue);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);margin-bottom:var(--space-4)}
+.notice.warn{border-left-color:var(--grow-pink)}
+.notice button{margin:var(--space-2) var(--space-2) 0 0}
+.status{min-height:20px;margin:var(--space-3) 0 0;font-size:14px;font-weight:600;color:var(--link)}
 
-/* tables */
-.tblwrap{overflow:auto}
-.tbl{width:100%;border-collapse:collapse}
-.tbl th,.tbl td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:top}
-.tbl th{font-family:var(--font-display);font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted)}
-.tbl td{color:#D5DBE5}
-.tbl td b{color:var(--ink);font-weight:600}
-.tbl tbody tr:hover{background:rgba(191,205,225,.035)}
-.tbl td.wrap{white-space:normal;min-width:220px;padding-inline:12px}
-.tbl .num{text-align:right}
-.tbl input,.tbl textarea{min-width:150px;padding:8px 10px;border-radius:9px}
-.tbl textarea{min-width:260px;min-height:40px;resize:vertical}
-.tbl input[type=number]{width:84px;min-width:70px}
-.tbl input[readonly]{color:var(--ink-muted)}
-.tag{font-size:.8rem;color:var(--danger)}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.toolbar select{width:auto;padding:9px 12px}
+/* Tables: on narrow screens each row becomes a stacked card (see the rt-* breakpoints below) */
+.tblwrap{overflow-x:auto}
+.rtable{width:100%;border-collapse:collapse}
+.rtable th{font-weight:600;font-size:13px;line-height:16px;letter-spacing:.02em;color:var(--ink-muted);text-align:left;padding:var(--space-2) var(--space-2) var(--space-3);border-bottom:1px solid var(--hairline);vertical-align:bottom}
+.rtable td{padding:var(--space-3) var(--space-2);border-bottom:1px solid var(--hairline);vertical-align:top;font-size:15px;line-height:22px}
+.rtable .num{text-align:right;font-variant-numeric:tabular-nums}
+.rtable td b{font-weight:600}
+.rtable.compact th,.rtable.compact td{padding-inline:6px}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2);margin-bottom:var(--space-1)}
+.who-role{color:var(--ink-muted);font-size:14px}
+.pts{font-size:14px;font-weight:600;color:var(--link);font-variant-numeric:tabular-nums}
+.log td.notes{min-width:12ch;max-width:34ch;overflow-wrap:anywhere}
+.rtable td.nowrap{white-space:nowrap}
+.log td.cell-actions{width:1%}
+.log td.cell-actions .row-actions{flex-wrap:nowrap}
+.tag{font-size:13px;color:var(--danger)}
+.row-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.toolbar{display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-4)}
+.toolbar select{width:auto;max-width:100%}
+.role{display:inline-block;padding:2px 10px;border-radius:var(--radius-pill);font-size:13px;font-weight:600;background:var(--surface-300);color:var(--ink)}
+.role.organizer{background:var(--contribute-violet);color:#fff}
+.acct{font-size:14px;color:var(--ink-muted)}.acct.on{color:var(--link);font-weight:600}
+.mtable input.name{min-width:10ch}
+.mtable input[type=number]{width:80px}
+.mtable select{width:auto}
 
-/* members + settings */
-.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+/* Points key */
+.ktypes{display:grid;gap:var(--space-3)}
+.ktypes.ro{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.ktype{background:var(--surface-100);border:1px solid var(--hairline);border-radius:var(--radius-md);padding:var(--space-4);min-width:0}
+.ktype-head{display:flex;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3)}
+.ktype-head input{font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin-bottom:var(--space-3)}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:var(--space-2);align-items:center}
+.slot-label{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--ink-muted)}
+.slot-fixed{font-size:13px;line-height:18px;color:var(--ink-muted)}
+.slot-list{list-style:none;margin:var(--space-2) 0;padding:0}
+.slot-list li{display:flex;justify-content:space-between;gap:var(--space-3);padding:var(--space-1) 0;border-bottom:1px solid var(--hairline)}
+.slot-list li:last-child{border-bottom:0}
+.ktype textarea{min-height:44px}
+
+/* Members and settings */
+.admin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-6);align-items:start}
 .admin-grid .card+.card{margin-top:0}
-.memberedit{display:grid;grid-template-columns:1fr 100px auto;gap:8px;margin:8px 0;align-items:center}
-.memberedit input,.settingrow input{padding:10px 12px;min-width:0}
-.settingrow{display:grid;grid-template-columns:1fr 110px;gap:8px;margin:8px 0;align-items:center}
-.card p{margin:0 0 14px}
-.card>.hint:last-child{margin:16px 0 0}
+.memberedit{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:var(--space-2);margin:var(--space-2) 0;align-items:center}
+.settingrow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:var(--space-2);margin:var(--space-2) 0;align-items:center}
 
-/* read me + passcode */
-.readme{border-left:4px solid var(--teal-500);border-radius:var(--radius-lg)}
-.readme h3{font-size:1.2rem;font-weight:500;margin:26px 0 8px}
-.readme p,.readme li{color:var(--ink-soft);line-height:1.62}
+/* Read me, sign-in */
+.readme{border-left:4px solid var(--contribute-violet)}
+.readme h3{margin:var(--space-6) 0 var(--space-2)}
 .readme ul{padding-left:20px;margin:0}
-.readme li{margin-bottom:6px}
-.locked{background:linear-gradient(170deg,var(--teal-600) 0%,var(--teal-900) 100%);border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
-.locked .lead{color:#D5E7EA}
+.readme li{margin-bottom:var(--space-2)}
 .auth{max-width:520px}
-.toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 22px;border:1px solid var(--rule);border-radius:999px}
-.toggle button{border:0;background:transparent;color:var(--ink-muted);padding:9px 12px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.92rem}
-.toggle button.active{background:var(--white-50);color:var(--ink-dark)}
-.top-right{display:flex;align-items:center;gap:10px}
-.role{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600;letter-spacing:.02em;background:rgba(191,205,225,.1);color:var(--ink-soft)}
-.role.organizer{background:rgba(239,190,98,.16);color:var(--orange-300)}
-.acct{font-size:.85rem;color:var(--ink-muted)}.acct.on{color:var(--green-400)}
-.tbl select{padding:8px 10px;border:1px solid rgba(191,205,225,.2);border-radius:9px;background:var(--navy-900);color:var(--ink)}
-.row-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:240px}
-.tbl input.name{min-width:190px}
-.code-entry{margin-top:18px;border-top:1px solid rgba(252,252,249,.18);padding-top:16px}
-.code-entry summary{cursor:pointer;font-weight:600;margin-bottom:12px}
-.auth a{color:var(--white-50)}
-.status{min-height:1.4em;margin:12px 0 0;font-size:.9rem;color:var(--green-400)}
+.toggle{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-1);padding:var(--space-1);margin:0 0 var(--space-6);border:1px solid var(--hairline);border-radius:var(--radius-pill)}
+.toggle button{border:0;background:transparent;color:var(--ink-muted);padding:8px 12px;border-radius:var(--radius-pill);cursor:pointer;font-weight:600;font-size:14px}
+.toggle button.active{background:var(--action);color:var(--on-action)}
+.code-entry{margin-top:var(--space-4);border-top:1px solid var(--hairline);padding-top:var(--space-4)}
+.code-entry summary{cursor:pointer;font-weight:600;margin-bottom:var(--space-3)}
 
-@media (max-width:860px){.grid,.admin-grid{grid-template-columns:1fr}}
-@media (max-width:560px){
- .top-inner{height:58px}
- .brand-name{font-size:.8rem;letter-spacing:.12em}
- .brand-sub{font-size:.86rem;margin-left:10px;padding-left:10px}
- .pill{padding:6px}.pill span{display:none}
- .badges,.roles{grid-template-columns:1fr}
- .actions .btn{flex:1}
+/* Responsive */
+@media (max-width:1000px){
+ .lb tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-4)}
+ .lb td.cell-title{grid-column:1/-1}
+ .lb td::before{font-size:13px;line-height:18px;max-width:70%}
 }
-@media (prefers-reduced-motion:reduce){.btn:hover,.submit:hover{transform:none}}
+@media (max-width:900px){
+ .grid,.admin-grid{grid-template-columns:minmax(0,1fr)}
+ .top .menu-btn{display:inline-flex}
+ #who{display:none}
+ .nav{display:none}
+ body.menu-open .nav{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding-bottom:var(--space-4)}
+ body.menu-open .nav button{text-align:left;border-radius:var(--radius-md);padding:12px 14px;font-size:16px}
+ body.menu-open .nav .nav-signout{display:block;color:var(--danger)}
+}
+@media (max-width:700px){.slots{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+ .roles{grid-template-columns:minmax(0,1fr)}
+ .brand{flex-direction:column;gap:0}
+ .brand-name{font-size:15px}.brand-sub{font-size:13px;line-height:18px}
+ .pill{padding:6px}.pill span{display:none}
+ .actions .btn{flex:1}
+ .tagline{font-size:20px;letter-spacing:0}
+ .hero-title{font-size:40px}
+}
+@media (max-width:480px){.badges{grid-template-columns:minmax(0,1fr)}.hero .tagline{display:none} /* too wide for the card on small phones; the footer still shows it */}
+@media (prefers-reduced-motion:reduce){.btn,.submit{transition:none}.btn-offset:active{transform:none}}
+@media (max-width:1000px){
+ .rt-1000 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .rt-1000,.rt-1000 tbody,.rt-1000 tr,.rt-1000 td{display:block;width:100%}
+ .rt-1000 tr{background:var(--surface-100);border:1px solid var(--hairline);border-radius:var(--radius-md);padding:var(--space-2) var(--space-4);margin-bottom:var(--space-3)}
+ .rt-1000 td{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);padding:6px 0;border:0;text-align:right}
+ .rt-1000 td::before{content:attr(data-label);font-weight:600;font-size:14px;color:var(--ink-muted);text-align:left;flex:none;max-width:55%}
+ .rt-1000 td.cell-title{justify-content:flex-start;text-align:left;font-size:17px;padding-top:var(--space-2)}
+ .rt-1000 td.cell-block{display:block;text-align:left}
+ .rt-1000 td.cell-block::before{display:block;margin-bottom:2px}
+ .rt-1000 td.cell-title::before,.rt-1000 td.cell-actions::before,.rt-1000 td.empty::before{display:none}
+ .rt-1000 td.cell-actions{padding-bottom:var(--space-2)}
+ .rt-1000 td.cell-field{align-items:center}
+ .rt-1000 td.cell-field input,.rt-1000 td.cell-field select{width:60%;flex:1 1 auto;max-width:60%}
+ .rt-1000 td[data-empty]{display:none}
+ .rt-1000 td.notes{max-width:none}
+}
+@media (max-width:860px){
+ .rt-860 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .rt-860,.rt-860 tbody,.rt-860 tr,.rt-860 td{display:block;width:100%}
+ .rt-860 tr{background:var(--surface-100);border:1px solid var(--hairline);border-radius:var(--radius-md);padding:var(--space-2) var(--space-4);margin-bottom:var(--space-3)}
+ .rt-860 td{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);padding:6px 0;border:0;text-align:right}
+ .rt-860 td::before{content:attr(data-label);font-weight:600;font-size:14px;color:var(--ink-muted);text-align:left;flex:none;max-width:55%}
+ .rt-860 td.cell-title{justify-content:flex-start;text-align:left;font-size:17px;padding-top:var(--space-2)}
+ .rt-860 td.cell-block{display:block;text-align:left}
+ .rt-860 td.cell-block::before{display:block;margin-bottom:2px}
+ .rt-860 td.cell-title::before,.rt-860 td.cell-actions::before,.rt-860 td.empty::before{display:none}
+ .rt-860 td.cell-actions{padding-bottom:var(--space-2)}
+ .rt-860 td.cell-field{align-items:center}
+ .rt-860 td.cell-field input,.rt-860 td.cell-field select{width:60%;flex:1 1 auto;max-width:60%}
+ .rt-860 td[data-empty]{display:none}
+ .rt-860 td.notes{max-width:none}
+}
+@media (max-width:600px){
+ .rt-600 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .rt-600,.rt-600 tbody,.rt-600 tr,.rt-600 td{display:block;width:100%}
+ .rt-600 tr{background:var(--surface-100);border:1px solid var(--hairline);border-radius:var(--radius-md);padding:var(--space-2) var(--space-4);margin-bottom:var(--space-3)}
+ .rt-600 td{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);padding:6px 0;border:0;text-align:right}
+ .rt-600 td::before{content:attr(data-label);font-weight:600;font-size:14px;color:var(--ink-muted);text-align:left;flex:none;max-width:55%}
+ .rt-600 td.cell-title{justify-content:flex-start;text-align:left;font-size:17px;padding-top:var(--space-2)}
+ .rt-600 td.cell-block{display:block;text-align:left}
+ .rt-600 td.cell-block::before{display:block;margin-bottom:2px}
+ .rt-600 td.cell-title::before,.rt-600 td.cell-actions::before,.rt-600 td.empty::before{display:none}
+ .rt-600 td.cell-actions{padding-bottom:var(--space-2)}
+ .rt-600 td.cell-field{align-items:center}
+ .rt-600 td.cell-field input,.rt-600 td.cell-field select{width:60%;flex:1 1 auto;max-width:60%}
+ .rt-600 td[data-empty]{display:none}
+ .rt-600 td.notes{max-width:none}
+}
 </style>
 </head>
 <body>
 <header class="top">
- <div class="wrap top-inner"><div class="brand"><span class="brand-name">Network Effect</span><span class="brand-sub">Kudos Tracker</span></div><div class="top-right"><span class="pill" id="mode" role="status"><span>Loading…</span></span><span id="who"></span></div></div>
+ <div class="wrap top-inner">
+  <div class="brand">
+   <!-- LOGO PLACEHOLDER: the brand logo is only ever the supplied Offset.png (horizontal) placed as is, on a white
+        or surface-200 background, at least 240px wide, with clear space around it. It wasn't supplied, so the
+        group's name appears as plain text. Never draw, trace or retype the logo or its blobs. -->
+   <span class="brand-name">The Network Effect</span><span class="brand-sub">Kudos Tracker</span>
+  </div>
+  <div class="top-right"><span class="pill" id="mode" role="status"><span>Loading…</span></span><span id="who"></span><button class="btn btn-secondary menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" onclick="toggleMenu()" hidden><span class="menu-icon" aria-hidden="true"></span><span id="menuLabel">Menu</span></button></div>
+ </div>
  <nav class="wrap nav" id="nav" aria-label="Sections"></nav>
 </header>
 <div class="wrap" id="banner"></div>
 <main class="wrap" id="main"></main>
-<footer class="wrap foot"><span><span class="brand-name">Network Effect</span> · Connect. Contribute. Grow.</span><a href="https://networkeffectsac.com" target="_blank" rel="noopener">networkeffectsac.com</a></footer>
+<footer class="wrap foot"><p class="tagline"><span class="t-connect">Connect ~</span> <span class="t-contribute">Contribute ~</span> <span class="t-grow">Grow</span></p><div class="foot-links"><span class="brand-name">The Network Effect</span><a href="https://networkeffectsac.com" target="_blank" rel="noopener">networkeffectsac.com</a></div></footer>
 <script>
 // Starting data is the Networking_Group_KPI_Kudos_Tracker_v3 spreadsheet, row for row.
 const SEED={"members":[{"name":"Aubrey Straub","goal":24},{"name":"Leo Blizzard","goal":24},{"name":"Brian Arao","goal":24},{"name":"Amy Menendez","goal":24},{"name":"Abby Little","goal":24},{"name":"Arend S","goal":24},{"name":"Maurissa","goal":24},{"name":"Kay","goal":24},{"name":"Mischa","goal":24}],"key":[{"type":"Referral Given","p1":5,"role1":"Referrer","p2":0,"role2":"Recipient","p3":0,"role3":"","description":"Passed a referral to another member — logs who it went to."},{"type":"One-on-One Meeting","p1":3,"role1":"Attendee","p2":3,"role2":"Attendee","p3":0,"role3":"","description":"Both people get credit for a completed 1:1."},{"type":"Meeting Attendance","p1":2,"role1":"Attendee","p2":2,"role2":"Attendee","p3":2,"role3":"Attendee","description":"Attended the group's regular meeting — log up to 3 people on one row."},{"type":"Visitor Brought","p1":8,"role1":"Inviter","p2":8,"role2":"Co-Inviter","p3":0,"role3":"","description":"Brought a guest/prospective member to a meeting."},{"type":"Testimonial Given","p1":4,"role1":"Giver","p2":0,"role2":"Recipient","p3":0,"role3":"","description":"Gave a testimonial for another member's business."},{"type":"Closed Business","p1":"Goal-based","role1":"Closer","p2":"% of Closer, see below","role2":"Referrer (bonus)","p3":0,"role3":"","description":"A referral turned into real business. Points are personalized: see the Closed Business Settings below — Closer earns points off THEIR annual goal x job size; Referrer gets a % bonus of that."},{"type":"Social Shoutout","p1":2,"role1":"Giver","p2":0,"role2":"Recipient","p3":0,"role3":"","description":"Public shoutout/mention on social media or LinkedIn."},{"type":"Connector Bonus","p1":4,"role1":"Connector","p2":0,"role2":"Connected: Person A","p3":0,"role3":"Connected: Person B","description":"Introduced two members to each other."},{"type":"Multi-Referral Streak","p1":6,"role1":"Member","p2":0,"role2":"","p3":0,"role3":"","description":"Gave referrals to 3+ different members in a single month."},{"type":"Recruited a New Member","p1":10,"role1":"Recruiter","p2":0,"role2":"New Member","p3":0,"role3":"","description":"Brought in an actual new paying/joining member (not just a visitor)."},{"type":"New Member Mentor","p1":4,"role1":"Mentor","p2":0,"role2":"New Member","p3":0,"role3":"","description":"Onboarded or showed the ropes to a newer member."},{"type":"Review Left","p1":3,"role1":"Reviewer","p2":0,"role2":"Reviewed","p3":0,"role3":"","description":"Wrote a review for a teammate's business."},{"type":"Cross-Promotion","p1":3,"role1":"Promoter","p2":0,"role2":"Featured Member","p3":0,"role3":"","description":"Featured another member on your own social media, newsletter, or email list."},{"type":"Feedback Given","p1":2,"role1":"Giver","p2":0,"role2":"Recipient","p3":0,"role3":"","description":"Gave real, useful feedback on someone's pitch, website, or marketing."},{"type":"Perfect Attendance Streak","p1":5,"role1":"Member","p2":0,"role2":"","p3":0,"role3":"","description":"No missed meetings across a full quarter."},{"type":"Meeting Role Volunteer","p1":2,"role1":"Volunteer","p2":2,"role2":"Co-Volunteer","p3":0,"role3":"","description":"Served as greeter, timekeeper, or ran a meeting segment."},{"type":"Hosted an Event","p1":8,"role1":"Host","p2":8,"role2":"Co-Host","p3":0,"role3":"","description":"Opened up their business for a mixer, lunch-and-learn, or open house."},{"type":"Big Ask Fulfilled","p1":3,"role1":"Helper","p2":0,"role2":"Requester","p3":0,"role3":"","description":"Answered someone's help request posted to the group."},{"type":"Spotlight/Presenter","p1":5,"role1":"Presenter","p2":0,"role2":"","p3":0,"role3":"","description":"Gave a deeper presentation on their own business to the group."},{"type":"Content Collab","p1":5,"role1":"Collaborator A","p2":5,"role2":"Collaborator B","p3":5,"role3":"Collaborator C","description":"Co-hosted a webinar or created content together."},{"type":"Story Share","p1":3,"role1":"Sharer","p2":0,"role2":"Featured Member","p3":0,"role3":"","description":"Shared a case study or success story that came from a group referral."},{"type":"Kudos","p1":0,"role1":"Giver (no points)","p2":1,"role2":"Receiver (gets the star)","p3":0,"role3":"","description":"Quick peer recognition — replaces the old Kudos Matrix tab."}],"multipliers":{"Small":0.5,"Medium":1,"Large":2},"refBonus":0.5,"activities":[{"id":"seed-2","date":"2026-08-24","type":"Referral Given","p1":"Aubrey Straub","p2":"Kay","p3":"","jobSize":"","notes":"Example row — Aubrey referred Kay to a potential client. Overwrite or delete this row.","value":"","seeded":true},{"id":"seed-3","date":"2026-08-27","type":"Closed Business","p1":"Mischa","p2":"Aubrey Straub","p3":"","jobSize":"Medium","notes":"Example row — Aubrey's referral turned into a portrait session. Overwrite or delete this row.","value":"","seeded":true},{"id":"seed-4","date":"2026-09-02","type":"One-on-One Meeting","p1":"Aubrey Straub","p2":"Abby Little","p3":"Maurissa","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-5","date":"2026-09-03","type":"One-on-One Meeting","p1":"Aubrey Straub","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-6","date":"2026-09-04","type":"One-on-One Meeting","p1":"Aubrey Straub","p2":"Mischa","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-7","date":"2026-09-02","type":"Meeting Attendance","p1":"Aubrey Straub","p2":"Leo Blizzard","p3":"Brian Arao","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-8","date":"2026-09-02","type":"Meeting Attendance","p1":"Amy Menendez","p2":"Abby Little","p3":"Maurissa","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-9","date":"2026-09-02","type":"Meeting Attendance","p1":"Mischa","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-10","date":"2026-09-02","type":"Meeting Role Volunteer","p1":"Abby Little","p2":"Aubrey Straub","p3":"","jobSize":"","notes":"Lunch duties and Convener","value":"","seeded":true},{"id":"seed-11","date":"2026-09-02","type":"Hosted an Event","p1":"Amy Menendez","p2":"","p3":"","jobSize":"","notes":"Venue","value":"","seeded":true},{"id":"seed-12","date":"2026-09-16","type":"Referral Given","p1":"Amy Menendez","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-13","date":"2026-09-16","type":"Closed Business","p1":"Kay","p2":"Amy Menendez","p3":"","jobSize":"Small","notes":"Work on Amy's house","value":"","seeded":true},{"id":"seed-14","date":"2026-09-16","type":"Referral Given","p1":"Abby Little","p2":"","p3":"","jobSize":"","notes":"Referred business to Mari","value":"","seeded":true,"r1":"Referrer"},{"id":"seed-15","date":"2026-09-16","type":"Referral Given","p1":"Aubrey Straub","p2":"Leo Blizzard","p3":"","jobSize":"","notes":"","value":"","seeded":true,"r1":"Referrer","r2":"Referree"},{"id":"seed-16","date":"2026-09-16","type":"Closed Business","p1":"Aubrey Straub","p2":"Leo Blizzard","p3":"","jobSize":"Small","notes":"Book cover design","value":"","seeded":true,"r1":"Referrer (bonus)","r2":"Closer"},{"id":"seed-17","date":"2026-09-16","type":"Referral Given","p1":"Abby Little","p2":"Maurissa","p3":"","jobSize":"Small","notes":"SIMPLE IRA set-up","value":"","seeded":true},{"id":"seed-18","date":"2026-09-16","type":"One-on-One Meeting","p1":"Mischa","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-19","date":"2026-09-16","type":"One-on-One Meeting","p1":"Aubrey Straub","p2":"Kay","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-20","date":"2026-09-16","type":"Closed Business","p1":"Aubrey Straub","p2":"Maurissa","p3":"Brian Arao","jobSize":"Medium","notes":"","value":"","seeded":true,"r2":"Closer","r3":"Referrer (bonus)"},{"id":"seed-21","date":"2026-09-16","type":"Meeting Attendance","p1":"Aubrey Straub","p2":"Leo Blizzard","p3":"Amy Menendez","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-22","date":"2026-09-16","type":"Meeting Attendance","p1":"Abby Little","p2":"Arend S","p3":"Maurissa","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-23","date":"2026-09-16","type":"Meeting Attendance","p1":"Kay","p2":"Mischa","p3":"","jobSize":"","notes":"","value":"","seeded":true},{"id":"seed-24","date":"2026-09-16","type":"Testimonial Given","p1":"Abby Little","p2":"","p3":"","jobSize":"","notes":"Received 15 new clients as result of social shoutoutn from Mari","value":"","seeded":true}]};
@@ -373,8 +468,17 @@ async function saveConfig(renames=[]){
 function mergeConfig(d){configVersion=d.version;Object.assign(state,d.config)}
 
 // ---------- Views ----------
-function go(v){view=v;editingId=null;render();window.scrollTo(0,0);refresh(false,true)}
-function nav(){const items=[['dashboard','Dashboard'],['log','Log Activity'],['kudos','Give Kudos'],['history','KPI Log'],['leaderboard','Leaderboard'],['key','Points Key'],['members','Members'],['readme','Read Me']];if(mode==='shared')items.push(['profile','My Profile']);document.getElementById('nav').innerHTML=['shared','local'].includes(mode)?items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join(''):''}
+function go(v){view=v;editingId=null;toggleMenu(false);render();window.scrollTo(0,0);refresh(false,true)}
+const NAV=[['dashboard','Dashboard'],['log','Log activity'],['kudos','Give kudos'],['history','KPI log'],['leaderboard','Leaderboard'],['key','Points key'],['members','Members'],['readme','Read me'],['profile','My profile']];
+let menuOpen=false;
+function toggleMenu(open){menuOpen=open??!menuOpen;document.body.classList.toggle('menu-open',menuOpen);document.getElementById('menuBtn').setAttribute('aria-expanded',String(menuOpen))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen){toggleMenu(false);document.getElementById('menuBtn').focus()}});
+function nav(){
+ const on=['shared','local'].includes(mode),items=NAV.filter(([v])=>v!=='profile'||mode==='shared');
+ document.getElementById('nav').innerHTML=on?items.map(([v,l])=>`<button class="${view===v?'active':''}" ${view===v?'aria-current="page"':''} onclick="go('${v}')">${l}</button>`).join('')+(mode==='shared'?'<button class="nav-signout" onclick="signOut()">Sign out</button>':''):'';
+ const btn=document.getElementById('menuBtn');btn.hidden=!on;if(!on)toggleMenu(false);
+ document.getElementById('menuLabel').textContent=(items.find(([v])=>v===view)||['','Menu'])[1];
+}
 function banner(){
  const el=document.getElementById('banner'),pill=document.getElementById('mode');
  const label=mode==='shared'?'Shared with the group':mode==='local'?'Saved in this browser only':mode==='loading'?'Loading…':mode==='recovery'?'Resetting password':'Signed out';
@@ -394,10 +498,12 @@ function activityText(a){
  if(a.type==='One-on-One Meeting')return `${[a.p1,a.p2,a.p3].filter(Boolean).map(esc).join(' + ')} completed a 1:1`;
  return `<b>${esc(a.p1)}</b> logged ${esc(a.type)}${a.p2?` with ${[a.p2,a.p3].filter(Boolean).map(esc).join(' & ')}`:''}`;
 }
+const TAGLINE='<p class="tagline"><span class="t-connect">Connect ~</span> <span class="t-contribute">Contribute ~</span> <span class="t-grow">Grow</span></p>';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function dashboard(){
  const rows=leaderboard(),max=Math.max(1,...rows.map(r=>r.total));
- return `<div class="grid"><section class="card hero"><canvas id="net" aria-hidden="true"></canvas><p class="eyebrow">Kudos Tracker</p><h1 class="hero-title">Make the connections count.</h1><p class="tagline">Connect. Contribute. Grow.</p><p class="hero-sub">Log the helpful stuff while it’s fresh. The points, badges, and leaderboard take care of themselves.</p><div class="actions"><button class="btn btn-primary btn-lg" onclick="go('log')">Log activity</button><button class="btn btn-ghost btn-lg" onclick="go('kudos')">Give kudos</button></div></section>
- <section class="card badges-card"><p class="eyebrow">This month and quarter</p><h2>Current badges</h2><div class="badges">${badges(rows).map(b=>`<div class="badge"><span class="badge-name">${b.name}</span><span class="badge-winner">${esc(b.winner)}</span><small>${esc(b.desc)}${b.value?` · ${b.value}`:''}</small></div>`).join('')}</div></section>
+ return `<div class="grid"><section class="card card-offset hero"><p class="eyebrow">Kudos Tracker</p><h1 class="display hero-title">Make the connections count</h1>${TAGLINE}<p class="hero-sub">Log the helpful stuff while it’s fresh. The points, badges, and leaderboard take care of themselves.</p><div class="actions"><button class="btn btn-lg btn-offset" onclick="go('log')">Log activity</button><button class="btn btn-lg btn-secondary" onclick="go('kudos')">Give kudos</button></div></section>
+ <section class="card"><p class="eyebrow">This month and quarter</p><h2>Current badges</h2><div class="badges">${badges(rows).map((b,i)=>`<div class="badge b${i+1}"><span class="badge-name">${b.name}</span><span class="badge-winner">${esc(b.winner)}</span><small>${esc(cap(b.desc))}${b.value?` · ${b.value}`:''}</small></div>`).join('')}</div></section>
  <section class="card"><h2>Leaderboard</h2>${ranked(rows).map(r=>`<div class="rankrow"><div class="rank">#${r.rank}</div><div><b>${esc(r.name)}</b><div class="bar"><span style="width:${Math.max(4,r.total/max*100)}%"></span></div></div><div class="score">${fmt(r.total)}</div></div>`).join('')}</section>
  <section class="card"><h2>Recent activity</h2><div class="feed">${byNewest(state.activities).slice(0,8).map(a=>`<div class="feeditem"><span class="dot ${DOTS[a.type]||''}"></span><div>${activityText(a)}<small>${esc(a.date)}</small></div></div>`).join('')||'<div class="empty">Nothing logged yet.</div>'}</div></section></div>`;
 }
@@ -434,7 +540,7 @@ async function submitActivity(){
  await guard(async()=>{await saveActivity(a);go(old?'history':'dashboard')});
  if(btn.isConnected)btn.disabled=false;
 }
-function kudosForm(){const stars=num(cfg(KUDOS)?.p2);return `<section class="card form"><h2>Give Kudos</h2><p class="lead">Quick recognition. The giver gets no points; the receiver gets ${fmt(stars)} ${stars===1?'star':'stars'}.</p><div class="roles"><div class="field"><label for="kfrom">From</label><select id="kfrom">${optMembers(myName())}</select></div><div class="field"><label for="kto">To</label><select id="kto">${optMembers()}</select></div></div><div class="field"><label for="knotes">What are they being recognized for?</label><textarea id="knotes" placeholder="Tell the group what they did…"></textarea></div><div class="field"><label for="kdate">Date</label><input id="kdate" type="date" value="${today()}"></div><button class="submit" id="submit" onclick="submitKudos()">Send kudos</button></section>`}
+function kudosForm(){const stars=num(cfg(KUDOS)?.p2);return `<section class="card form"><h2>Give kudos</h2><p class="lead">Quick recognition. The giver gets no points; the receiver gets ${fmt(stars)} ${stars===1?'star':'stars'}.</p><div class="roles"><div class="field"><label for="kfrom">From</label><select id="kfrom">${optMembers(myName())}</select></div><div class="field"><label for="kto">To</label><select id="kto">${optMembers()}</select></div></div><div class="field"><label for="knotes">What are they being recognized for?</label><textarea id="knotes" placeholder="Tell the group what they did…"></textarea></div><div class="field"><label for="kdate">Date</label><input id="kdate" type="date" value="${today()}"></div><button class="submit" id="submit" onclick="submitKudos()">Send kudos</button></section>`}
 async function submitKudos(){
  const p1=val('kfrom'),p2=val('kto');
  if(!p1||!p2){alert('Choose both people.');return}
@@ -446,9 +552,11 @@ async function submitKudos(){
 function historyView(){
  const rows=byNewest(state.activities).filter(a=>!historyFilter||SLOTS.some(i=>a['p'+i]===historyFilter));
  const person=n=>n?`${esc(n)}${onRoster(n)?'':' <span class="tag">(not on roster)</span>'}`:'';
- return `<section class="card"><h2>KPI Log</h2><div class="toolbar"><label for="hf">Show</label><select id="hf" onchange="historyFilter=this.value;render()"><option value="">Everyone</option>${state.members.map(m=>`<option value="${esc(m.name)}" ${m.name===historyFilter?'selected':''}>${esc(m.name)}</option>`).join('')}</select><span class="hint">${rows.length} ${rows.length===1?'entry':'entries'} · newest first</span></div>
- <div class="tblwrap"><table class="tbl"><thead><tr><th>Date</th><th>KPI Type</th><th>Person 1</th><th>Role 1</th><th>Person 2</th><th>Role 2</th><th>Person 3</th><th>Role 3</th><th>Job Size</th><th>Notes</th><th>Value ($)</th><th class="num">Points (P1)</th><th class="num">Points (P2)</th><th class="num">Points (P3)</th><th></th></tr></thead><tbody>
- ${rows.map(a=>{const p=ptsFor(a);return `<tr><td>${esc(a.date)}</td><td>${esc(a.type)}</td>${SLOTS.map(i=>`<td>${person(a['p'+i])}</td><td>${esc(roleFor(a,i))}</td>`).join('')}<td>${esc(a.jobSize)}</td><td class="wrap">${esc(a.notes)}</td><td>${esc(a.value)}</td>${p.map(x=>`<td class="num">${fmt(x)}</td>`).join('')}<td><button class="secondary small" data-id="${esc(a.id)}" onclick="editActivity(this.dataset.id)">Edit</button> <button class="secondary small danger" data-id="${esc(a.id)}" onclick="deleteActivity(this.dataset.id)">Delete</button></td></tr>`}).join('')||'<tr><td colspan="15" class="empty">Nothing logged yet.</td></tr>'}
+ const people=a=>{const p=ptsFor(a);return SLOTS.filter(i=>a['p'+i]).map(i=>`<div class="who"><b>${person(a['p'+i])}</b>${roleFor(a,i)?`<span class="who-role">${esc(roleFor(a,i))}</span>`:''}<span class="pts">${fmt(p[i-1])} ${num(p[i-1])===1?'pt':'pts'}</span></div>`).join('')};
+ const activity=a=>`<b>${esc(a.type)}</b>${a.jobSize?`<div class="hint">Job size: ${esc(a.jobSize)}</div>`:''}${a.value?`<div class="hint">Value ($): ${esc(a.value)}</div>`:''}`;
+ return `<section class="card"><h2>KPI log</h2><div class="toolbar"><label for="hf">Show</label><select id="hf" onchange="historyFilter=this.value;render()"><option value="">Everyone</option>${state.members.map(m=>`<option value="${esc(m.name)}" ${m.name===historyFilter?'selected':''}>${esc(m.name)}</option>`).join('')}</select><span class="hint">${rows.length} ${rows.length===1?'entry':'entries'} · newest first</span></div>
+ <div class="tblwrap"><table class="rtable rt-860 log"><thead><tr><th>Date</th><th>Activity</th><th>People, roles, and points</th><th>Notes</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+ ${rows.map(a=>`<tr><td class="nowrap" data-label="Date">${esc(a.date)}</td><td data-label="Activity" class="cell-block">${activity(a)}</td><td data-label="People, roles, and points" class="cell-block">${people(a)}</td><td data-label="Notes" class="cell-block notes"${a.notes?'':' data-empty'}>${esc(a.notes)}</td><td class="cell-actions"><div class="row-actions"><button class="secondary small" data-id="${esc(a.id)}" onclick="editActivity(this.dataset.id)">Edit</button><button class="secondary small danger" data-id="${esc(a.id)}" onclick="deleteActivity(this.dataset.id)">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nothing logged yet.</td></tr>'}
  </tbody></table></div></section>`;
 }
 function editActivity(id){view='log';editingId=id;render();window.scrollTo(0,0)}
@@ -460,29 +568,32 @@ async function deleteActivity(id){
   render();
  });
 }
+const LB_COLS=[['Total points','total'],['Rank','rank'],['Referrals given','refGiven'],['Referrals received','refReceived'],['Leads closed (as closer)','closedAsCloser'],['Leads closed (from your referrals)','closedFromRefs'],['Kudos received','kudos'],['1:1s (this month)','oneOnOnesMonth'],['Closed as closer (this quarter)','closedQtr'],['Closed from referrals (this quarter)','closedRefsQtr'],['Kudos (this month)','kudosMonth']];
 function leaderboardView(){
  const rows=leaderboard();
- return `<section class="card"><h2>Leaderboard</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>Member</th><th class="num">Total Points</th><th class="num">Rank</th><th class="num">Referrals Given</th><th class="num">Referrals Received</th><th class="num">Leads Closed (as Closer)</th><th class="num">Leads Closed (from Your Referrals)</th><th class="num">Kudos Received</th><th class="num">1:1s (This Month)</th><th class="num">Closed as Closer (This Qtr)</th><th class="num">Closed from Referrals (This Qtr)</th><th class="num">Kudos (This Month)</th></tr></thead><tbody>
- ${ranked(rows).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="num"><b>${fmt(r.total)}</b></td>${[r.rank,r.refGiven,r.refReceived,r.closedAsCloser,r.closedFromRefs,r.kudos,r.oneOnOnesMonth,r.closedQtr,r.closedRefsQtr,r.kudosMonth].map(x=>`<td class="num">${x}</td>`).join('')}</tr>`).join('')}
- </tbody></table></div><p class="hint">Total Points adds up every member’s points from the KPI Log. The month and quarter columns feed the badges below.</p></section>
- <section class="card"><h2>Auto-Badges</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>Badge</th><th>Winner</th><th class="num">Value</th></tr></thead><tbody>${badges(rows).map(b=>`<tr><td><b>${b.name}</b><div class="hint">${esc(b.desc)}</div></td><td>${esc(b.winner)}</td><td class="num">${b.value}</td></tr>`).join('')}</tbody></table></div><p class="hint">Rainmaker and Top Referral Source are two sides of the same Closed Business entry: Person 1 (Closer) drives Rainmaker, Person 2 (Referrer) drives Top Referral Source.</p></section>`;
+ return `<section class="card"><h2>Leaderboard</h2><div class="tblwrap"><table class="rtable rt-1000 compact lb"><thead><tr><th>Member</th>${LB_COLS.map(([l])=>`<th class="num">${l}</th>`).join('')}</tr></thead><tbody>
+ ${ranked(rows).map(r=>`<tr><td class="cell-title" data-label="Member"><b>${esc(r.name)}</b></td>${LB_COLS.map(([l,k])=>`<td class="num" data-label="${l}">${k==='total'?`<b>${fmt(r.total)}</b>`:r[k]}</td>`).join('')}</tr>`).join('')}
+ </tbody></table></div><p class="hint">Total points adds up every member’s points from the KPI log. The month and quarter columns feed the badges below.</p></section>
+ <section class="card"><h2>Auto-badges</h2><div class="tblwrap"><table class="rtable rt-600"><thead><tr><th>Badge</th><th>Winner</th><th class="num">Value</th></tr></thead><tbody>${badges(rows).map(b=>`<tr><td class="cell-title" data-label="Badge"><div><b>${b.name}</b><div class="hint">${esc(cap(b.desc))}</div></div></td><td data-label="Winner">${esc(b.winner)}</td><td class="num" data-label="Value">${b.value}</td></tr>`).join('')}</tbody></table></div><p class="hint">Rainmaker and Top Referral Source are two sides of the same Closed Business entry: Person 1 (Closer) drives Rainmaker, Person 2 (Referrer) drives Top Referral Source.</p></section>`;
 }
 const LOCKED_TYPES=[CB,KUDOS]; // the app's scoring and Kudos form look these up by name
 function keyView(){
  if(!canManage())return keyReadOnly();
- const numIn=(i,f)=>`<input type="number" step="0.5" value="${esc(state.key[i][f])}" onchange="setKey(${i},'${f}',this)" aria-label="${f}">`;
- const txtIn=(i,f,extra='')=>`<input value="${esc(state.key[i][f])}" onchange="setKey(${i},'${f}',this)" aria-label="${f}" ${extra}>`;
- return `<section class="card"><h2>KPI Points Key</h2><p class="hint">The point value and role label for each person slot. Changes apply to every entry in the KPI Log, past and future, just like editing the spreadsheet.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>KPI Type</th><th>Points (P1)</th><th>Role (P1)</th><th>Points (P2)</th><th>Role (P2)</th><th>Points (P3)</th><th>Role (P3)</th><th>Description</th><th></th></tr></thead><tbody>
- ${state.key.map((k,i)=>{const cb=k.type===CB,locked=LOCKED_TYPES.includes(k.type);return `<tr><td>${txtIn(i,'type',locked?'readonly title="Used by the app’s scoring, so it can’t be renamed"':'')}</td><td>${cb?esc(k.p1):numIn(i,'p1')}</td><td>${txtIn(i,'role1')}</td><td>${cb?esc(k.p2):numIn(i,'p2')}</td><td>${txtIn(i,'role2')}</td><td>${numIn(i,'p3')}</td><td>${txtIn(i,'role3')}</td><td><textarea onchange="setKey(${i},'description',this)" aria-label="description">${esc(k.description)}</textarea></td><td>${locked?'':`<button class="secondary small danger" onclick="removeType(${i})">Remove</button>`}</td></tr>`}).join('')}
- </tbody></table></div><button class="secondary" style="margin-top:12px" onclick="addType()">Add activity type</button></section>
- <section class="card"><h2>Closed Business Settings</h2><div style="max-width:360px">${Object.entries(state.multipliers).map(([k,v])=>`<div class="settingrow"><label>${esc(k)}</label><input type="number" step="0.1" value="${esc(v)}" data-size="${esc(k)}" onchange="setMultiplier(this)"></div>`).join('')}<div class="settingrow"><label>Referrer Bonus %</label><input type="number" step="5" value="${fmt(num(state.refBonus)*100)}" onchange="setRefBonus(this)"></div></div><p class="hint">Closer points = ROUND((100 / their Annual Goal) × Job Size Multiplier, 2). Referrer bonus = ROUND(Closer points × Referrer Bonus %, 2).</p></section>`;
+ const numIn=(i,f,label)=>`<input type="number" step="0.5" value="${esc(state.key[i][f])}" onchange="setKey(${i},'${f}',this)" aria-label="${esc(label)}">`;
+ const txtIn=(i,f,label,extra='')=>`<input value="${esc(state.key[i][f])}" onchange="setKey(${i},'${f}',this)" aria-label="${esc(label)}" ${extra}>`;
+ return `<section class="card"><h2>KPI points key</h2><p class="hint">The point value and role label for each person slot. Changes apply to every entry in the KPI log, past and future, just like editing the spreadsheet.</p><div class="ktypes">
+ ${state.key.map((k,i)=>{const cb=k.type===CB,locked=LOCKED_TYPES.includes(k.type);return `<div class="ktype"><div class="ktype-head">${txtIn(i,'type','Activity type',locked?'readonly title="Used by the app’s scoring, so it can’t be renamed"':'')}${locked?'':`<button class="secondary small danger" onclick="removeType(${i})">Remove</button>`}</div>
+ <div class="slots">${SLOTS.map(s=>`<div class="slot"><span class="slot-label">Person ${s}: role and points</span>${txtIn(i,'role'+s,`Role for person ${s}, ${k.type}`)}${cb&&s<3?`<span class="slot-fixed">${esc(k['p'+s])}</span>`:numIn(i,'p'+s,`Points for person ${s}, ${k.type}`)}</div>`).join('')}</div>
+ <textarea onchange="setKey(${i},'description',this)" aria-label="${esc('Description, '+k.type)}">${esc(k.description)}</textarea></div>`}).join('')}
+ </div><button class="secondary" style="margin-top:var(--space-4)" onclick="addType()">Add activity type</button></section>
+ <section class="card"><h2>Closed Business settings</h2><div style="max-width:360px">${Object.entries(state.multipliers).map(([k,v])=>`<div class="settingrow"><label for="mult-${esc(k)}">${esc(k)}</label><input id="mult-${esc(k)}" type="number" step="0.1" value="${esc(v)}" data-size="${esc(k)}" onchange="setMultiplier(this)"></div>`).join('')}<div class="settingrow"><label for="refbonus">Referrer bonus %</label><input id="refbonus" type="number" step="5" value="${fmt(num(state.refBonus)*100)}" onchange="setRefBonus(this)"></div></div><p class="hint">Closer points = ROUND((100 / their Annual Goal) × Job Size Multiplier, 2). Referrer bonus = ROUND(Closer points × Referrer Bonus %, 2).</p></section>`;
 }
 function keyReadOnly(){
- const pts=(k,i)=>k.type===CB?esc(k['p'+i]):fmt(num(k['p'+i]));
- return `<section class="card"><h2>KPI Points Key</h2><p class="hint">The point value and role label for each person slot. Organizers can change these.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>KPI Type</th><th>Points (P1)</th><th>Role (P1)</th><th>Points (P2)</th><th>Role (P2)</th><th>Points (P3)</th><th>Role (P3)</th><th>Description</th></tr></thead><tbody>
- ${state.key.map(k=>`<tr><td><b>${esc(k.type)}</b></td><td>${pts(k,1)}</td><td>${esc(k.role1)}</td><td>${pts(k,2)}</td><td>${esc(k.role2)}</td><td>${pts(k,3)}</td><td>${esc(k.role3)}</td><td class="wrap">${esc(k.description)}</td></tr>`).join('')}
- </tbody></table></div></section>
- <section class="card"><h2>Closed Business Settings</h2><div style="max-width:360px">${Object.entries(state.multipliers).map(([k,v])=>`<div class="settingrow"><span>${esc(k)}</span><b>${fmt(v)}x</b></div>`).join('')}<div class="settingrow"><span>Referrer Bonus</span><b>${fmt(num(state.refBonus)*100)}%</b></div></div><p class="hint">Closer points = ROUND((100 / their Annual Goal) × Job Size Multiplier, 2). Referrer bonus = ROUND(Closer points × Referrer Bonus %, 2).</p></section>`;
+ const pts=(k,i)=>k.type===CB&&i<3?esc(k['p'+i]):`${fmt(num(k['p'+i]))} ${num(k['p'+i])===1?'pt':'pts'}`;
+ return `<section class="card"><h2>KPI points key</h2><p class="hint">The point value and role label for each person slot. Organizers can change these.</p><div class="ktypes ro">
+ ${state.key.map(k=>`<div class="ktype"><h3>${esc(k.type)}</h3><ul class="slot-list">${SLOTS.filter(s=>k['role'+s]).map(s=>`<li><span>${esc(k['role'+s])}</span><b>${pts(k,s)}</b></li>`).join('')}</ul><p class="hint">${esc(k.description)}</p></div>`).join('')}
+ </div></section>
+ <section class="card"><h2>Closed Business settings</h2><div style="max-width:360px">${Object.entries(state.multipliers).map(([k,v])=>`<div class="settingrow"><span>${esc(k)}</span><b>${fmt(v)}x</b></div>`).join('')}<div class="settingrow"><span>Referrer bonus</span><b>${fmt(num(state.refBonus)*100)}%</b></div></div><p class="hint">Closer points = ROUND((100 / their Annual Goal) × Job Size Multiplier, 2). Referrer bonus = ROUND(Closer points × Referrer Bonus %, 2).</p></section>`;
 }
 async function setKey(i,f,el){
  const k=state.key[i],before=k[f];
@@ -499,8 +610,8 @@ async function setKey(i,f,el){
 async function addType(){let n=1;while(cfg(`New activity ${n}`))n++;state.key.push({type:`New activity ${n}`,p1:0,role1:'Member',p2:0,role2:'',p3:0,role3:'',description:''});await guard(saveConfig);render()}
 async function removeType(i){
  const t=state.key[i].type,used=state.activities.filter(a=>a.type===t).length;
- if(used){alert(`${used} ${used===1?'entry uses':'entries use'} “${t}”. Change or delete ${used===1?'it':'them'} in the KPI Log first.`);return}
- if(!confirm(`Remove “${t}” from the Points Key?`))return;
+ if(used){alert(`${used} ${used===1?'entry uses':'entries use'} “${t}”. Change or delete ${used===1?'it':'them'} in the KPI log first.`);return}
+ if(!confirm(`Remove “${t}” from the Points key?`))return;
  state.key.splice(i,1);await guard(saveConfig);render();
 }
 async function setMultiplier(el){state.multipliers[el.dataset.size]=num(el.value);await guard(saveConfig)}
@@ -508,22 +619,23 @@ async function setRefBonus(el){state.refBonus=num(el.value)/100;await guard(save
 function membersView(){
  const shared=mode==='shared';
  const data=`<section class="card"><h2>Data</h2>${shared?'<p>Everyone in the group sees the same data. Changes save as soon as you make them.</p>':'<p>Data is saved only in this browser.</p>'}
- <button class="secondary" onclick="exportData()">Export backup</button>${mode==='local'?` <label class="secondary">Import backup<input type="file" accept="application/json" hidden onchange="importData(this)"></label> <button class="secondary danger" onclick="resetData()">Reset to spreadsheet data</button>`:''}
- <p class="hint">Removing a member works like removing them from the spreadsheet’s Lists tab: their past entries stay in the KPI Log but no longer count toward the leaderboard.</p></section>`;
- const intro=`<p class="hint">Annual Goal = how many clients or closes that person is aiming for this year. It sets their personal Closed Business points (100 ÷ goal). A blank goal counts as 100.</p>`;
+ <div class="row-actions"><button class="secondary" onclick="exportData()">Export backup</button>${mode==='local'?`<label class="secondary">Import backup<input type="file" accept="application/json" hidden onchange="importData(this)"></label><button class="secondary danger" onclick="resetData()">Reset to spreadsheet data</button>`:''}</div>
+ <p class="hint">Removing a member works like removing them from the spreadsheet’s Lists tab: their past entries stay in the KPI log but no longer count toward the leaderboard.</p></section>`;
+ const intro=`<p class="hint">Annual goal = how many clients or closes that person is aiming for this year. It sets their personal Closed Business points (100 ÷ goal). A blank goal counts as 100.</p>`;
  const role=m=>`<span class="role ${m.role==='organizer'?'organizer':''}">${m.role==='organizer'?'Organizer':'Member'}</span>`;
  const acct=m=>m.claimed?'<span class="acct on">Account linked</span>':'<span class="acct">No account yet</span>';
- if(!canManage())return `<div class="admin-grid"><section class="card"><h2>Members & Annual Goals</h2>${intro}<div class="tblwrap"><table class="tbl"><thead><tr><th>Name</th><th class="num">Annual Goal</th><th>Role</th><th>Account</th></tr></thead><tbody>
- ${state.members.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.id===me?.memberId?' <span class="hint">(you)</span>':''}</td><td class="num">${m.goal==null?'':fmt(m.goal)}</td><td>${role(m)}</td><td>${acct(m)}</td></tr>`).join('')}
- </tbody></table></div><p class="hint">Organizers manage the roster. To change your own name or goal, go to <a href="#" onclick="go('profile');return false">My Profile</a>.</p></section>${data}</div>`;
- if(!shared)return `<div class="admin-grid"><section class="card"><h2>Members & Annual Goals</h2>${intro}
+ const you=m=>m.id===me?.memberId?' <span class="hint">(you)</span>':'';
+ if(!canManage())return `<div class="admin-grid"><section class="card"><h2>Members and annual goals</h2>${intro}<div class="tblwrap"><table class="rtable rt-600"><thead><tr><th>Name</th><th class="num">Annual goal</th><th>Role</th><th>Account</th></tr></thead><tbody>
+ ${state.members.map(m=>`<tr><td class="cell-title" data-label="Name"><span><b>${esc(m.name)}</b>${you(m)}</span></td><td class="num" data-label="Annual goal">${m.goal==null?'':fmt(m.goal)}</td><td data-label="Role">${role(m)}</td><td data-label="Account">${acct(m)}</td></tr>`).join('')}
+ </tbody></table></div><p class="hint">Organizers manage the roster. To change your own name or goal, go to <a href="#" onclick="go('profile');return false">My profile</a>.</p></section>${data}</div>`;
+ if(!shared)return `<div class="admin-grid"><section class="card"><h2>Members and annual goals</h2>${intro}
  ${state.members.map((m,i)=>`<div class="memberedit"><input value="${esc(m.name)}" aria-label="Name" onchange="renameMember(${i},this)"><input type="number" min="1" value="${esc(m.goal??'')}" aria-label="Annual goal" onchange="setGoal(${i},this)"><button class="secondary small danger" onclick="removeMember(${i})">Remove</button></div>`).join('')}
- <div class="memberedit" style="margin-top:16px"><input id="newName" placeholder="New member’s name"><input id="newGoal" type="number" min="1" value="24" aria-label="Annual goal"><button class="secondary small" onclick="addMember()">Add</button></div></section>${data}</div>`;
- return `<section class="card"><h2>Members & Annual Goals</h2>${intro}<div class="tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Annual Goal</th><th>Role</th><th>Account</th><th></th></tr></thead><tbody>
- ${state.members.map((m,i)=>`<tr><td><input class="name" value="${esc(m.name)}" aria-label="Name" onchange="renameMember(${i},this)"></td><td><input type="number" min="1" value="${esc(m.goal??'')}" aria-label="Annual goal" onchange="setGoal(${i},this)"></td><td><select aria-label="Role" onchange="setRole(${i},this)"><option value="member">Member</option><option value="organizer" ${m.role==='organizer'?'selected':''}>Organizer</option></select></td><td>${acct(m)}${m.id===me?.memberId?' <span class="hint">(you)</span>':''}</td><td><div class="row-actions">${m.claimed&&m.id!==me?.memberId?`<button class="secondary small" onclick="resetPassword(${i})">Set temporary password</button><button class="secondary small danger" onclick="removeAccount(${i})">Remove account</button>`:''}${m.id===me?.memberId?'':`<button class="secondary small danger" onclick="removeMember(${i})">Remove from roster</button>`}</div></td></tr>`).join('')}
+ <div class="memberedit" style="margin-top:var(--space-4)"><input id="newName" placeholder="New member’s name" aria-label="New member’s name"><input id="newGoal" type="number" min="1" value="24" aria-label="Annual goal"><button class="secondary small" onclick="addMember()">Add</button></div></section>${data}</div>`;
+ return `<section class="card"><h2>Members and annual goals</h2>${intro}<div class="tblwrap"><table class="rtable rt-860 mtable"><thead><tr><th>Name</th><th>Annual goal</th><th>Role</th><th>Account</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+ ${state.members.map((m,i)=>`<tr><td class="cell-field" data-label="Name"><input class="name" value="${esc(m.name)}" aria-label="Name" onchange="renameMember(${i},this)"></td><td class="cell-field" data-label="Annual goal"><input type="number" min="1" value="${esc(m.goal??'')}" aria-label="Annual goal" onchange="setGoal(${i},this)"></td><td class="cell-field" data-label="Role"><select aria-label="Role" onchange="setRole(${i},this)"><option value="member">Member</option><option value="organizer" ${m.role==='organizer'?'selected':''}>Organizer</option></select></td><td data-label="Account">${acct(m)}${you(m)}</td><td class="cell-actions"><div class="row-actions">${m.claimed&&m.id!==me?.memberId?`<button class="secondary small" onclick="resetPassword(${i})">Set temporary password</button><button class="secondary small danger" onclick="removeAccount(${i})">Remove account</button>`:''}${m.id===me?.memberId?'':`<button class="secondary small danger" onclick="removeMember(${i})">Remove from roster</button>`}</div></td></tr>`).join('')}
  </tbody></table></div>
- <div class="memberedit" style="margin-top:16px;max-width:560px"><input id="newName" placeholder="New member’s name"><input id="newGoal" type="number" min="1" value="24" aria-label="Annual goal"><button class="secondary small" onclick="addMember()">Add</button></div>
- <p class="hint">New members can also add themselves when they create an account. Organizers can change the Points Key and the roster; everyone can log activity.</p></section>${data}`;
+ <div class="memberedit" style="margin-top:var(--space-4);max-width:560px"><input id="newName" placeholder="New member’s name" aria-label="New member’s name"><input id="newGoal" type="number" min="1" value="24" aria-label="Annual goal"><button class="secondary small" onclick="addMember()">Add</button></div>
+ <p class="hint">New members can also add themselves when they create an account. Organizers can change the Points key and the roster; everyone can log activity.</p></section>${data}`;
 }
 async function setRole(i,el){
  const before=state.members[i].role;state.members[i].role=el.value;
@@ -531,7 +643,7 @@ async function setRole(i,el){
 }
 async function resetPassword(i){
  const m=state.members[i];
- const pw=prompt(`Set a temporary password for ${m.name} (at least 8 characters).\n\nShare it with them privately. They can change it in My Profile.`);
+ const pw=prompt(`Set a temporary password for ${m.name} (at least 8 characters).\n\nShare it with them privately. They can change it in My profile.`);
  if(pw==null)return;
  if(pw.length<8){alert('Use at least 8 characters.');return}
  await guard(async()=>{await api('POST','/api/admin',{action:'resetPassword',memberId:m.id,password:pw});alert(`Done. ${m.name} can now sign in with that password.`)});
@@ -558,7 +670,7 @@ async function addMember(){
 }
 async function removeMember(i){
  const n=state.members[i].name;
- if(!confirm(`Remove ${n} from the roster?\n\nTheir past entries stay in the KPI Log but won’t count toward the leaderboard.`))return;
+ if(!confirm(`Remove ${n} from the roster?\n\nTheir past entries stay in the KPI log but won’t count toward the leaderboard.`))return;
  state.members.splice(i,1);await guard(saveConfig);render();
 }
 function exportData(){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`kudos-tracker-backup-${today()}.json`;a.click();URL.revokeObjectURL(u)}
@@ -574,13 +686,13 @@ async function uploadStranded(){
 function dismissStranded(){if(confirm('Hide these entries for good? They won’t be added to the shared log.')){store.set(UPLOADED,'1');render()}}
 function readme(){
  const g=state.members[0]?.goal||24,base=round2(100/g);
- return `<section class="card readme"><p class="eyebrow">How it works</p><h2>Read Me</h2>
+ return `<section class="card readme"><p class="eyebrow">How it works</p><h2>Read me</h2>
  <h3>How this app is organized</h3><ul>
  <li><b>Members:</b> the roster and each person’s Annual Goal (closes per year). Every other screen reads from this list.</li>
- <li><b>My Profile:</b> your public name, annual goal, and password.</li>
- <li><b>Points Key:</b> the point value and role label for each activity, plus the Closed Business Settings (job-size multipliers and the referrer bonus).</li>
- <li><b>Log Activity</b> and <b>Give Kudos:</b> add entries to one shared log. Points and role labels fill in automatically.</li>
- <li><b>KPI Log:</b> every entry, with edit and delete.</li>
+ <li><b>My profile:</b> your public name, annual goal, and password.</li>
+ <li><b>Points key:</b> the point value and role label for each activity, plus the Closed Business settings (job-size multipliers and the referrer bonus).</li>
+ <li><b>Log activity</b> and <b>Give kudos:</b> add entries to one shared log. Points and role labels fill in automatically.</li>
+ <li><b>KPI log:</b> every entry, with edit and delete.</li>
  <li><b>Leaderboard:</b> everyone’s points and the stats that matter most, plus 4 auto-computed badges.</li></ul>
  <h3>Closed Business: personalized scoring</h3>
  <p>Closed Business doesn’t use a flat point value. Each person has an Annual Goal, and a close is worth 100 ÷ their goal, so hitting 100% of your goal for the year earns about 100 points from closings alone, no matter how big or small your business is. A goal of ${fmt(g)} is worth ${fmt(base)} points per close.</p>
@@ -591,7 +703,7 @@ function readme(){
  <li><b>Referral Given:</b> Person 1 is the Referrer (gets points). Person 2 is the Recipient: no points, but it’s on record, so referrals received show on the Leaderboard.</li>
  <li><b>Closed Business:</b> Person 1 is the Closer. Person 2 is the Referrer whose referral led to it. This powers the “who’s closing leads” and “whose leads are closing” stats.</li>
  <li><b>Kudos:</b> Person 1 is the giver (no points). Person 2 is the receiver (gets the star).</li></ul>
- <h3>Accounts</h3><p>Everyone signs in with their own account. To join, create an account with the group passcode, then pick your name from the roster (so you keep your history) or add yourself. Anyone signed in can log activity for anyone, like the spreadsheet. Organizers also manage the Points Key and the roster. Forgot your password? Use <b>Forgot your password?</b> on the sign-in screen if your group has turned on reset emails, or ask an organizer to set a temporary one.</p>
+ <h3>Accounts</h3><p>Everyone signs in with their own account. To join, create an account with the group passcode, then pick your name from the roster (so you keep your history) or add yourself. Anyone signed in can log activity for anyone, like the spreadsheet. Organizers also manage the Points key and the roster. Forgot your password? Use <b>Forgot your password?</b> on the sign-in screen if your group has turned on reset emails, or ask an organizer to set a temporary one.</p>
  <h3>Value ($)</h3><p>Optional and not used in scoring. The group decided not to track dollar amounts for now.</p>
  <h3>The 4 auto-badges</h3><ul>${BADGES.map(([n,d])=>`<li><b>${n}:</b> ${d}.</li>`).join('')}</ul><p>When people tie, the badge lists all of them.</p>
  <h3>Where the data lives</h3><p>${mode==='shared'?'Everything is saved to the group’s shared database, so everyone sees the same log and leaderboard.':'The shared database isn’t connected yet, so everything is saved only in this browser.'}</p></section>`;
@@ -599,9 +711,9 @@ function readme(){
 function authView(){
  const tabs=`<div class="toggle" role="tablist"><button role="tab" aria-selected="${authTab==='signin'}" class="${authTab==='signin'?'active':''}" onclick="authTab='signin';render()">Sign in</button><button role="tab" aria-selected="${authTab==='signup'}" class="${authTab==='signup'?'active':''}" onclick="authTab='signup';roster=null;render()">Create account</button></div>`;
  const creds=(pw)=>`<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label for="password">Password${pw==='new'?' <span class="hint">(at least 8 characters)</span>':''}</label><input id="password" type="password" autocomplete="${pw}-password"${pw==='current'?` onkeydown="if(event.key==='Enter')signIn()"`:''}></div>`;
- if(authTab==='signin')return `<section class="card form auth locked"><p class="eyebrow" style="color:var(--peri-200)">Members only</p><h2>Sign in</h2>${tabs}${creds('current')}<button class="submit" id="submit" onclick="signIn()">Sign in</button><p class="hint" id="forgot">${forgotHint()}</p></section>`;
+ if(authTab==='signin')return `<section class="card card-offset form auth"><p class="eyebrow">Members only</p><h2>Sign in</h2>${tabs}${creds('current')}<button class="submit" id="submit" onclick="signIn()">Sign in</button><p class="hint" id="forgot">${forgotHint()}</p></section>`;
  if(authTab==='forgot')return forgotView();
- return `<section class="card form auth locked"><p class="eyebrow" style="color:var(--peri-200)">Join the tracker</p><h2>Create your account</h2>${tabs}${creds('new')}${profileFields()}<button class="submit" id="submit" onclick="signUp()">Create account</button></section>`;
+ return `<section class="card card-offset form auth"><p class="eyebrow">Join the tracker</p><h2>Create your account</h2>${tabs}${creds('new')}${profileFields()}<button class="submit" id="submit" onclick="signUp()">Create account</button></section>`;
 }
 function forgotHint(){return features?.emailReset?`<a href="#" onclick="authTab='forgot';resetSent=false;render();return false">Forgot your password?</a>`:'Forgot your password? Ask an organizer to set a temporary one for you.'}
 async function loadFeatures(){
@@ -611,8 +723,8 @@ async function loadFeatures(){
 }
 const backToSignIn=`<p class="hint"><a href="#" onclick="authTab='signin';authNotice='';render();return false">Back to sign in</a></p>`;
 function forgotView(){
- if(!features?.emailReset)return `<section class="card form auth locked"><p class="eyebrow" style="color:var(--peri-200)">Reset password</p><h2>Forgot your password?</h2>${authNotice?`<div class="notice warn">${esc(authNotice)}</div>`:''}<p class="lead">Ask an organizer to set a temporary password for you. You can change it under My Profile once you’re signed in.</p>${backToSignIn}</section>`;
- return `<section class="card form auth locked"><p class="eyebrow" style="color:var(--peri-200)">Reset password</p><h2>Forgot your password?</h2>${authNotice?`<div class="notice warn">${esc(authNotice)}</div>`:''}
+ if(!features?.emailReset)return `<section class="card card-offset form auth"><p class="eyebrow">Reset password</p><h2>Forgot your password?</h2>${authNotice?`<div class="notice warn">${esc(authNotice)}</div>`:''}<p class="lead">Ask an organizer to set a temporary password for you. You can change it under My profile once you’re signed in.</p>${backToSignIn}</section>`;
+ return `<section class="card card-offset form auth"><p class="eyebrow">Reset password</p><h2>Forgot your password?</h2>${authNotice?`<div class="notice warn">${esc(authNotice)}</div>`:''}
  <p class="lead">Enter the email you signed up with. We’ll email you a link to set a new password.</p>
  <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" value="${esc(resetEmail)}" onkeydown="if(event.key==='Enter')sendReset()"></div>
  <button class="submit" id="submit" onclick="sendReset()">${resetSent?'Send another email':'Email me a reset link'}</button>
@@ -637,7 +749,7 @@ function resetWithCode(){
  if(password.length<8){alert('Use a new password with at least 8 characters.');return}
  return busy(()=>finishReset({email:resetEmail,code,password}));
 }
-function recoveryView(){return `<section class="card form auth locked"><p class="eyebrow" style="color:var(--peri-200)">Reset password</p><h2>Set a new password</h2><p class="lead">Choose a new password for your account. You’ll be signed in, and signed out everywhere else.</p>
+function recoveryView(){return `<section class="card card-offset form auth"><p class="eyebrow">Reset password</p><h2>Set a new password</h2><p class="lead">Choose a new password for your account. You’ll be signed in, and signed out everywhere else.</p>
  <div class="field"><label for="npw">New password <span class="hint">(at least 8 characters)</span></label><input id="npw" type="password" autocomplete="new-password"></div>
  <div class="field"><label for="npw2">Confirm new password</label><input id="npw2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')setNewPassword()"></div>
  <button class="submit" id="submit" onclick="setNewPassword()">Save new password</button>
@@ -681,7 +793,7 @@ function signUp(){
  if(!email||password.length<8){alert('Enter your email and a password with at least 8 characters.');return}
  return busy(async()=>{const p=await profilePayload();if(!p)return;setSession((await api('POST','/api/auth',{action:'signup',email,password,...p})).session);mode='loading';view='dashboard';render();await load()});
 }
-function profileSetupView(){return `<section class="card form auth locked"><p class="eyebrow" style="color:var(--peri-200)">Almost there</p><h2>Finish your profile</h2><p class="lead">Your account isn’t linked to the roster yet.</p>${profileFields()}<button class="submit" id="submit" onclick="claimProfile()">Save profile</button></section>`}
+function profileSetupView(){return `<section class="card card-offset form auth"><p class="eyebrow">Almost there</p><h2>Finish your profile</h2><p class="lead">Your account isn’t linked to the roster yet.</p>${profileFields()}<button class="submit" id="submit" onclick="claimProfile()">Save profile</button></section>`}
 function claimProfile(){return busy(async()=>{const p=await profilePayload();if(!p)return;await api('POST','/api/profile',p);mode='loading';render();await load()})}
 function profileView(){
  const m=state.members.find(x=>x.id===me?.memberId)||{};
@@ -709,30 +821,6 @@ function signOut(){
  if(t)fetch('/api/auth',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({action:'logout'})}).catch(()=>{});
  signedOut();
 }
-// The landing page's hero animation: drifting gold nodes, linked when they're close.
-let netRaf=0;
-function startNetwork(){
- cancelAnimationFrame(netRaf);
- const canvas=document.getElementById('net');
- if(!canvas||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const ctx=canvas.getContext('2d');if(!ctx)return;
- const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=rect.width,h=rect.height,LINK=150;
- canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
- const nodes=Array.from({length:Math.round(Math.min(48,Math.max(16,w*h/16000)))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.6+1.1}));
- (function frame(){
-  if(!canvas.isConnected||document.hidden)return;
-  ctx.clearRect(0,0,w,h);
-  nodes.forEach((a,i)=>{
-   a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>w)a.vx*=-1;if(a.y<0||a.y>h)a.vy*=-1;
-   for(let j=i+1;j<nodes.length;j++){const b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<LINK){ctx.strokeStyle=`rgba(191,205,225,${(.3*(1-d/LINK)).toFixed(3)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
-  });
-  ctx.fillStyle='rgba(239,190,98,.55)';
-  nodes.forEach(n=>{ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill()});
-  netRaf=requestAnimationFrame(frame);
- })();
-}
-addEventListener('resize',()=>startNetwork());
-document.addEventListener('visibilitychange',()=>startNetwork());
 function render(){
  nav();banner();
  const m=document.getElementById('main');
@@ -743,7 +831,6 @@ function render(){
  if(view==='profile'&&mode!=='shared')view='dashboard';
  m.innerHTML=({dashboard,log:logForm,kudos:kudosForm,history:historyView,leaderboard:leaderboardView,key:keyView,members:membersView,readme,profile:profileView})[view]();
  if(view==='log')refreshRoles();
- startNetwork();
 }
 window.addEventListener('focus',()=>refresh());
 setInterval(()=>{if(!document.hidden)refresh()},60000);
